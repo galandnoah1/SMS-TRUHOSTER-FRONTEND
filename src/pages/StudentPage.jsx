@@ -45,22 +45,20 @@ export default function StudentPage() {
 
   const deleteStudent = async (id) => {
     try {
-      
+
       const response = await studentApi.deleteStudent(id)
 
-      if(response.data.success)
-      {
+      if (response.data.success) {
         console.log(`Suppression de l'eleve reussi`);
-        
+
       }
-      else
-      {
+      else {
         setErrors(e => [...e, response.data])
       }
 
     } catch (error) {
       console.log(error.message);
-      
+
     }
   }
 
@@ -159,14 +157,6 @@ export default function StudentPage() {
           </div>
 
           <div className="toolbar">
-            <div className="toolbar-search">
-              <Search size={15} className="toolbar-search-icon" />
-              <input
-                placeholder="Rechercher un élève..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
 
             <select
               className="toolbar-select"
@@ -178,7 +168,7 @@ export default function StudentPage() {
                 );
               }}
             >
-              <option>Toutes</option>
+              <option value="">Filtrer les eleves par classe</option>
               {classes.map((classe) => (
                 <option key={classe.id} value={classe.id}>
                   {classe.name}
@@ -192,7 +182,7 @@ export default function StudentPage() {
           <EmptyState
             icon={Users}
             title="Aucun eleve trouve"
-            sub="Ajustez les filtres ou inscrivez un nouvel eleve"
+            description="Ajustez les filtres ou inscrivez un nouvel eleve"
           />
         ) : (
           <div className="table-wrap">
@@ -263,7 +253,7 @@ export default function StudentPage() {
                         </button>
                         <button
                           className="btn btn-danger btn-icon"
-                          onClick={() => {deleteStudent(student.id)}}
+                          onClick={() => { deleteStudent(student.id) }}
                           title="Supprimer"
                         >
                           <Trash2 size={15} />
@@ -288,12 +278,12 @@ export default function StudentPage() {
           footer={
             <>
               <button
-                className="btn btn-secondary"
+                className="btn secondary"
                 onClick={() => setModal(false)}
               >
                 Annuler
               </button>
-              <button className="btn btn-primary" onClick={saveStudent}>
+              <button className="btn primary" onClick={saveStudent}>
                 <Save size={15} />
                 {editData ? "Enregistrer" : "Inscrire"}
               </button>
