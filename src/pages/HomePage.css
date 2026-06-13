@@ -46,20 +46,14 @@ section
 .stat-card
 {
     background: var(--card);
-    border-radius: var(--radius-medium);
+    border-radius: var(--radius-small);
     padding: 22px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     display: flex;
     align-items:flex-start;
     gap: 16px;
     box-shadow: var(--shadow);
     transition: all .1s ease;
-}
-
-.stat-card:hover
-{
-    box-shadow: var(--shadow-2);
-    transform: translateY(-1px);
 }
 
 .stat-info
