@@ -4,17 +4,18 @@ import ClassePage from "./pages/ClassePage";
 import HomePage from "./pages/HomePage";
 import './styles/global.css'
 import StudentPage from "./pages/StudentPage";
+import SubjectPage from "./pages/SubjectPage";
 
 
 
 
-function App()
-{
+function App() {
 
   const pages = {
     "acceuil": <HomePage />,
     "classes": <ClassePage />,
-    "eleves": <StudentPage />
+    "eleves": <StudentPage />,
+    "matieres": <SubjectPage />
   }
 
   const [page, setPage] = useState("acceuil")
@@ -25,7 +26,7 @@ function App()
 
   return (
     <>
-      <DashBoardLayout 
+      <DashBoardLayout
         children={pages[page]}
         navigate={changePage}
       />
