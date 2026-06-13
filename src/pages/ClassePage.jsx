@@ -134,19 +134,24 @@ export default function ClassePage() {
       </header>
 
       <main>
-        <div className="section-tabs">
-          {sections.map((section) => (
-            <button
-              className={`btn small${section_.toLowerCase() == section.name.toLowerCase() ? " active" : ""} ${section.name.toLowerCase() === "anglophone" ? " anglophone" : " fracophone"}`}
-              key={section.id}
-              onClick={() => setSection(section.name.toLowerCase())}
-            >
-              <span>{section.name.toLowerCase()}</span>
-            </button>
-          ))}
-        </div>
+
 
         <section className="card">
+
+          <div className="card-body">
+            <div className="section-tabs">
+              {sections.map((section) => (
+                <button
+                  className={`btn small${section_.toLowerCase() == section.name.toLowerCase() ? " active" : ""} ${section.name.toLowerCase() === "anglophone" ? " anglophone" : " fracophone"}`}
+                  key={section.id}
+                  onClick={() => setSection(section.name.toLowerCase())}
+                >
+                  <span>{section.name.toLowerCase()}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="table-wrap">
             {filteredClasses.length === 0 ? (
               <EmptyState
@@ -161,6 +166,7 @@ export default function ClassePage() {
                     <th>Classe</th>
                     <th>Section</th>
                     <th>Effectif</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
 
@@ -332,19 +338,19 @@ export default function ClassePage() {
               </div>
             </div>
 
-          
-              <div className="form-group">
-                <label className="form-label">Nom de la classe</label>
-                <input
-                  className="form-control"
-                  placeholder="Suivant le modele: Niveau [serie] [lv2] [repartition] "
-                  value={classForm.name}
-                  onChange={(e) =>
-                    setClassForm((f) => ({ ...f, name: e.target.value }))
-                  }
-                />
-              </div>
-         
+
+            <div className="form-group">
+              <label className="form-label">Nom de la classe</label>
+              <input
+                className="form-control"
+                placeholder="Suivant le modele: Niveau [serie] [lv2] [repartition] "
+                value={classForm.name}
+                onChange={(e) =>
+                  setClassForm((f) => ({ ...f, name: e.target.value }))
+                }
+              />
+            </div>
+
           </>
         </Modal>
       </main>
