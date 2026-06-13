@@ -1,4 +1,6 @@
 import {
+  Book,
+  BookA,
   ClipboardList,
   CreditCard,
   FileText,
@@ -9,17 +11,16 @@ import {
   Megaphone,
   Settings,
   Shield,
+  Text,
   Users,
 } from "lucide-react";
 import { pages_map, users } from "../data/data";
-// import { useApp } from "../context/AppProvider";
-// import { useAuth } from "../context/AuthProvider";
 import { useState } from "react";
 
 
 import './SideBar.css'
 
-export default function SideBar({navigate}) {
+export default function SideBar({ navigate }) {
 
   const nav_items = [
     {
@@ -38,6 +39,12 @@ export default function SideBar({navigate}) {
       key: pages_map.CLASSES,
       icon: Layers,
       label: "Classes",
+      section: "",
+    },
+    {
+      key: "subjects",
+      icon: Book,
+      label: "Matieres",
       section: "",
     },
     {
@@ -70,100 +77,92 @@ export default function SideBar({navigate}) {
       label: "Enseignants",
       section: "ADMIN",
     },
-    { 
-        key: pages_map.USERS, 
-        icon: Shield, 
-        label: "Utilisateurs", 
-        section: "" 
+    {
+      key: pages_map.USERS,
+      icon: Shield,
+      label: "Utilisateurs",
+      section: ""
     },
-    { 
-        key: pages_map.SETTINGS, 
-        icon: Settings, 
-        label: "Parametres", 
-        section: "" 
+    {
+      key: pages_map.SETTINGS,
+      icon: Settings,
+      label: "Parametres",
+      section: ""
     },
   ];
 
-//   const [page, setPage, collapsed] = useApp();
+  //   const [page, setPage, collapsed] = useApp();
 
-//   const [user, logout] = useAuth()
+  //   const [user, logout] = useAuth()
 
-    const [collapsed, setCollapsed] = useState(false)
-    const [user, setUser] = useState(users[0])
+  const [collapsed, setCollapsed] = useState(false)
+  const [user, setUser] = useState(users[0])
 
-    const [page, setPage] = useState(pages_map.HOME)
+  const [page, setPage] = useState(pages_map.HOME)
 
-    const logout = ()=>{
-        setUser(null)
-    }
+  const logout = () => {
+    setUser(null)
+  }
 
 
 
-    const user_initials = user ? user.nom.split(" ").map((word) => word[0]).join("").toUpperCase() : "AD"
+  const user_initials = user ? user.nom.split(" ").map((word) => word[0]).join("").toUpperCase() : "AD"
 
-  
+
 
 
   return (
-    <div className={`sidebar ${ collapsed ? " collapsed": ""}`}>
+    <div className={`sidebar ${collapsed ? " collapsed" : ""}`}>
 
-        <div className="sibebar-head">
-            <div className="sidebar-logo"></div>
-            <div className="sidebar-title">
-                <span>SMS-TRUHOSTER</span>
-                <span>MD Bilingual College</span>
-            </div>
+      <div className="sibebar-head">
+        <div className="sidebar-logo"></div>
+        <div className="sidebar-title">
+          <span>SMS-TRUHOSTER</span>
+          <span>MD Bilingual College</span>
         </div>
+      </div>
 
-        <div className="sidebar-nav">
-            {
-                nav_items.map((item) => {
+      <div className="sidebar-nav">
+        {
+          nav_items.map((item) => {
 
-                    return (
-                        <div key={item.key}>
-                          
+            return (
+              <div key={item.key}>
 
-                            <button 
-                                className={`sidebar-item ${page === item.label.toLowerCase() ? " active": ""}`}
-                                onClick={() => {
-                                  
-                                  setPage(item.label.toLowerCase())
-                                  navigate(item.label.toLowerCase())
-                                  
-                                }}
-                            >
-                                <item.icon size={18}/>
-                                <span>{item.label}</span>
-                            </button>
 
-                        </div>
-                    )
-                })
-            }
-        </div>
+                <button
+                  className={`sidebar-item ${page === item.label.toLowerCase() ? " active" : ""}`}
+                  onClick={() => {
 
-        <div className="sidebar-foot">
+                    setPage(item.label.toLowerCase())
+                    navigate(item.label.toLowerCase())
 
-            <div className="sidebar-user">
-                <div className="sidebar-avatar">{user_initials}</div>
-                <div className="sidebar-user-info">
-                    <span>{user?.nom || "Administrateur"}</span>
-                    <span>{user.role || "Admin"}</span>
-                </div>
-            </div>
+                  }}
+                >
+                  <item.icon size={18} />
+                  <span>{item.label}</span>
+                </button>
 
-            <button 
-                className="sidebar-item logout"
-                onClick={() => logout}
-                style={{
-                    marginTop: 6
-                }}
-            >
-                <LogOut size={18} />
-                <span>Deconnexion</span>
-            </button>
+              </div>
+            )
+          })
+        }
+      </div>
 
-        </div>
+      <div className="sidebar-foot">
+        <button
+          className="sidebar-item logout"
+          onClick={() => logout}
+          style={{
+            marginTop: 6
+          }}
+        >
+          <LogOut size={18} />
+          <span>Deconnexion</span>
+        </button>
+      </div>
+
+
 
 
     </div>
