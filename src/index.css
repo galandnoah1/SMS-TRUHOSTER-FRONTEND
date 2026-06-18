@@ -30,12 +30,13 @@ body
 {
   width: 8px;
   height: 8px;
+  behavior: smooth;
 }
 
 ::-webkit-scrollbar-thumb
 {
-  background-color: var(--border-2);
-  border-radius: 10px;
+  background-color: var(--bg-color);
+  border-radius: var(--radius-small);
 }
 
 

@@ -45,17 +45,12 @@
 .sidebar-title span:first-child
 {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 17px;
     color: var(--text);
     white-space: nowrap;
+    color: var(--green-700);
 }
 
-.sidebar-title span:last-child
-{
-    font-size: 11px;
-    color: var(--text-3);
-    white-space: nowrap;
-}
 
 .sidebar.sidebar.collapsed .sidebar-title
 {
@@ -176,11 +171,11 @@
 
 .sidebar-avatar
 {
-    width: 30px;
-    height: 30px;
-    border: 50%;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
     flex-shrink: 0;
-    background: linear-gradient(132deg, var(--green-600), var(--green-400));
+    background:  var(--green-600);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -197,7 +192,7 @@
 .sidebar-user-info span:first-child
 {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
@@ -209,9 +204,9 @@
 .sidebar-user-info span:last-child
 {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--text-3);
+    color: var(--text-2);
     white-space: nowrap;
 }
 

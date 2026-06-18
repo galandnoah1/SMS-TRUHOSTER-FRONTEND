@@ -35,6 +35,8 @@ export default function Navbar() {
             }}>
                 {new Date().toDateString()}
             </p>
+
+
             <div
                 style={{
                     display: "flex",

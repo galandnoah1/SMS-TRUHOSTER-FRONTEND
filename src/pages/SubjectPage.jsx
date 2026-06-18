@@ -1,23 +1,52 @@
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import { Book, BookPlus, FileText, IndentDecrease, Nut, Text, TextIcon } from "lucide-react";
 import "./StudentPage.css"
 import Modal from "../components/Modal";
+import { classroomApi } from "../api/client";
+import { subjectApi } from "../api/client";
 
 
 export default function SubjectPage() {
 
+  const [errors, setErrors] = useState([])
   const [modal, setModal] = useState(false)
   const [subjectModal, setSubjectModal] = useState(true)
-  const [subjects, setSubjects] = useState([
-    {
-      "id": 1,
-      "value": 7,
-      "subject": "Mathematique",
-      "level": "Tle",
-      "speciality": "C"
+  const [subjects, setSubjects] = useState([])
+
+  const getSubjects = async () => {
+    try {
+      const response = await subjectApi.getSubjects();
+      const data = response.data
+
+      if (data.success) {
+        setSubjects(data.data)
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+
     }
-  ])
+  }
+
+  const [subjectsCoef, setSubjectsCoef] = useState([])
+
+  const getSubjectsWithCoef = async () => {
+    try {
+      const response = await subjectApi.getCoefficients();
+      const data = response.data
+
+      if (data.success) {
+        setSubjectsCoef(data.data)
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+
+    }
+  }
 
   //etat du formulaire pour filtrer les sujets par niveau et/ou specialite
   const [subjectFilterForm, setSubjectFilterForm] = useState({
@@ -27,24 +56,49 @@ export default function SubjectPage() {
 
   const [levels, setLevels] = useState([
     {
-      "id": 7,
-      "name": "tle"
+      "id": "",
+      "name": ""
     }
   ])
 
-  const [specialities, setSpecialities] = useState([
-    {
-      "id": 2,
-      "name": "C"
+  const fetchLevels = async () => {
+    try {
+      const response = await classroomApi.getLevels();
+      setLevels(response.data.data);
+    } catch (error) {
+      setErrors((e) => [...e, error.message]);
     }
-  ])
+  };
+
+  const [specialities, setSpecialities] = useState([])
+
+  const fetchSpecialities = async () => {
+    try {
+      const response = await classroomApi.getSpecialities();
+      setSpecialities(response.data.data);
+    } catch (error) {
+      setErrors((e) => [...e, error.message]);
+    }
+  };
 
   // pour ajouter une nouvelle matiere
   const [subjectName, setSubjectName] = useState("")
 
-  const addSubject = () => {
+  const addSubject = async () => {
     try {
-      console.log(subjectName);
+      const response = await subjectApi.postSubject({ "name": subjectName })
+      const data = response.data
+
+      if (data.success) {
+        console.log(data.message);
+        getSubjects()
+        // message de confirmation
+      }
+      else {
+        console.log(data);
+
+        setErrors((e) => [...e, data]);
+      }
 
     } catch (error) {
       console.log(error);
@@ -55,18 +109,31 @@ export default function SubjectPage() {
 
   //etat du formulaire pour definir le coefficient d'une matiere en fonction du niveau et de la specialite
   const [coefficientForm, setCoefficientForm] = useState({
-    "value": 1,
-    "subjectId": 1,
-    "levelId": 1,
+    "value": "",
+    "subjectId": "",
+    "levelId": "",
     "specialityId": ""
   })
 
-  const addCoefficient = () => {
+  const addCoefficient = async () => {
     try {
+      const response = await subjectApi.addCoefficient(coefficientForm)
+      const data = response.data
+
       console.log(coefficientForm);
+
+      if (data.success) {
+        console.log(data.message);
+        getSubjectsWithCoef()
+        // message de confirmation
+      }
+      else {
+        setErrors((e) => [...e, data]);
+      }
 
     } catch (error) {
       console.log(error);
+
     }
     setModal(false)
   }
@@ -74,6 +141,28 @@ export default function SubjectPage() {
   const onClose = () => {
     setModal(false)
   }
+
+  const [sections, setSections] = useState([]);
+
+  const [section_, setSection] = useState("francophone")
+
+  const fetchSections = async () => {
+    try {
+      const response = await classroomApi.getSections();
+      setSections(response.data.data);
+    } catch (error) {
+      setErrors((e) => [...e, error.message]);
+    }
+  };
+
+
+  useEffect(() => {
+    getSubjectsWithCoef()
+    fetchLevels()
+    fetchSpecialities()
+    fetchSections()
+    getSubjects()
+  }, [])
 
   return (
     <div className="subject-page">
@@ -115,97 +204,164 @@ export default function SubjectPage() {
         </div>
       </header>
 
-      <main className="card">
-
-        <div className="card-body"
-          style={{ paddingBottom: 0 }}
-        >
-          <div className="toolbar">
-            <select
-              className="toolbar-select"
-              value={subjectFilterForm.levelId}
-              onChange={(e) => setSubjectFilterForm((form) => ({ ...form, levelId: e.target.value }))}
-            >
-              <option value="">Filtrer les matieres par niveau</option>
-              {
-                levels.map(level => (
-                  <option value={level.id} key={level.id}>
-                    {level.name}
-                  </option>
-                ))
-              }
-            </select>
-
-            <select
-              className="toolbar-select"
-              value={subjectFilterForm.specialityId}
-              onChange={(e) => setSubjectFilterForm((form) => ({ ...form, specialityId: e.target.value }))}
-            >
-              <option value="">Filtrer les matieres par serie</option>
-              {
-                specialities.map(speciality => (
-                  <option value={speciality.id} key={speciality.id}>
-                    {speciality.name}
-                  </option>
-                ))
-              }
-            </select>
-
-            <button className="btn secondary">
-              Filtrer
-            </button>
+      <main style={{
+        display: "flex",
+        gap: "10px"
+      }}>
+        <div className="card">
+          <div className="card-header">
+            <div className="section-tabs">
+              {sections.map((section) => (
+                <button
+                  className={`btn small${section_.toLowerCase() == section.name.toLowerCase() ? " active" : ""} ${section.name.toLowerCase() === "anglophone" ? " anglophone" : " fracophone"}`}
+                  key={section.id}
+                  onClick={() => setSection(section.name.toLowerCase())}
+                >
+                  <span>{section.name.toLowerCase()}</span>
+                </button>
+              ))}
+            </div>
           </div>
+          {
+            subjects.length == 0
+              ?
+              (<EmptyState
+                icon={Text}
+                title="Aucune matiere trouvee"
+
+              />)
+              :
+              (<div className="table-wrap">
+
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Matieres</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {
+                      subjects.map((subject, i) => (<tr key={subject.id}>
+                        <td>
+                          {i + 1}
+                        </td>
+                        <td>
+                          {subject.name}
+                        </td>
+
+                      </tr>))
+                    }
+                  </tbody>
+                </table>
+
+              </div>)
+          }
+
         </div>
 
-        {
-          subjects.length == 0
-            ?
-            (<EmptyState
-              icon={Text}
-              title="Aucune matiere trouvee pour cette classe"
+        <div className="card"
+          style={{
+            flex: "1"
+          }}
+        >
+          <div className="card-header">
+            <p>Coefficients des matieres par classe</p>
+          </div>
 
-            />)
-            :
-            (<div className="table-wrap">
+          <div className="card-body"
+            style={{ paddingBottom: 0 }}
+          >
 
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Nom</th>
-                    <th>Niveau</th>
-                    <th>Serie</th>
-                    <th>Coefficient</th>
-                  </tr>
-                </thead>
+            <div className="toolbar">
 
-                <tbody>
-                  {
-                    subjects.map((subject, i) => (<tr key={subject.id}>
-                      <td>
-                        {i + 1}
-                      </td>
-                      <td>
-                        {subject.subject}
-                      </td>
-                      <td>
-                        {subject.level}
-                      </td>
-                      <td>
-                        {subject.speciality}
-                      </td>
-                      <td>
-                        {subject.value}
-                      </td>
-                    </tr>))
-                  }
-                </tbody>
-              </table>
+              <select
+                className="toolbar-select"
+                value={subjectFilterForm.levelId}
+                onChange={(e) => setSubjectFilterForm((form) => ({ ...form, levelId: e.target.value }))}
+              >
+                <option value="">Filtrer les matieres par niveau</option>
+                {
+                  levels.map(level => (
+                    <option value={level.id} key={level.id}>
+                      {level.name.toUpperCase()}
+                    </option>
+                  ))
+                }
+              </select>
 
-            </div>)
-        }
+              <select
+                className="toolbar-select"
+                value={subjectFilterForm.specialityId}
+                onChange={(e) => setSubjectFilterForm((form) => ({ ...form, specialityId: e.target.value }))}
+              >
+                <option value="">Filtrer les matieres par serie</option>
+                {
+                  specialities.map(speciality => (
+                    <option value={speciality.id} key={speciality.id}>
+                      {speciality.name.toUpperCase()}
+                    </option>
+                  ))
+                }
+              </select>
 
+              <button className="btn secondary">
+                Filtrer
+              </button>
+            </div>
+          </div>
+
+          {
+            subjectsCoef.length == 0
+              ?
+              (<EmptyState
+                icon={Text}
+                title="Aucune matiere trouvee"
+
+              />)
+              :
+              (<div className="table-wrap">
+
+                <table className="table">
+                  <thead>
+                    <tr>
+
+                      <th>Matieres</th>
+                      <th>Niveaux</th>
+                      <th>Series</th>
+                      <th>Coefficients</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {
+                      subjectsCoef.map((subject) => (<tr key={subject.id}>
+
+                        <td>
+                          {subject.subject}
+                        </td>
+                        <td>
+                          {subject.level.toUpperCase()}
+                        </td>
+                        <td>
+                          {subject.speciality}
+                        </td>
+                        <td>
+                          {subject.value}
+                        </td>
+                      </tr>))
+                    }
+                  </tbody>
+                </table>
+
+              </div>)
+          }
+
+        </div>
       </main>
+
+
 
       {/**Modal pour ajouter une matiere et definir le coefficient d'une matiere */}
       <Modal
@@ -221,7 +377,7 @@ export default function SubjectPage() {
               Annuler
             </button>
             <button className="btn primary"
-              onClick={subjectModal ? addSubject : addCoefficient}
+              onClick={() => { subjectModal ? addSubject() : addCoefficient() }}
             >
               {subjectModal ? "Ajouter" : "Enregistrer"}
             </button>
@@ -235,7 +391,7 @@ export default function SubjectPage() {
               <input type="text" className="form-control"
                 placeholder="Nom de la matiere"
                 value={subjectName}
-                onChange={(e) => setSubjectName(e.target.value.toLowerCase())}
+                onChange={(e) => setSubjectName(e.target.value)}
               />
             </div>)
             :
@@ -250,7 +406,7 @@ export default function SubjectPage() {
                   >
                     <option value="">Matiere</option>
                     {
-                      subjects.map(subject => <option value={subject.id} key={subject.id}>{subject.subject}</option>)
+                      subjects.map(subject => <option value={subject.id} key={subject.id}>{subject.name}</option>)
                     }
                   </select>
                 </div>
@@ -263,7 +419,7 @@ export default function SubjectPage() {
                   >
                     <option value="">Niveau</option>
                     {
-                      levels.map(level => <option value={level.id} key={level.id}>{level.name}</option>)
+                      levels.map(level => <option value={level.id} key={level.id}>{level.name.toUpperCase()}</option>)
                     }
                   </select>
                 </div>
@@ -280,7 +436,7 @@ export default function SubjectPage() {
                   >
                     <option value="">Serie</option>
                     {
-                      specialities.map(speciality => <option value={speciality.id} key={speciality.id}>{speciality.name}</option>)
+                      specialities.map(speciality => <option value={speciality.id} key={speciality.id}>{speciality.name.toUpperCase()}</option>)
                     }
                   </select>
                 </div>

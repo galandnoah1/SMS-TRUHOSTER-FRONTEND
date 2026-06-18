@@ -4,14 +4,13 @@ import './DashBoardLayout.css'
 import Navbar from "./Navbar";
 
 
-export default function DashBoardLayout({children, navigate})
-{
+export default function DashBoardLayout({ children, navigate }) {
     const [collapsed, setCollapsed] = useState(false)
 
     return (
         <div className="layout">
             <SideBar
-                navigate= {navigate}
+                navigate={navigate}
             />
 
             <div className={`main-wrap${collapsed ? " collapsed" : ""}`}>
@@ -19,6 +18,9 @@ export default function DashBoardLayout({children, navigate})
                 <main className="main-content">
                     {children}
                 </main>
+                <p
+                    className="powered-by"
+                ><a href="tel:+237697926026">powered by TRUHOSTER</a></p>
             </div>
         </div>
     );

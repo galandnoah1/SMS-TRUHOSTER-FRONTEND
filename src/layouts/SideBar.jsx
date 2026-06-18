@@ -117,7 +117,6 @@ export default function SideBar({ navigate }) {
       <div className="sibebar-head">
         <div className="sidebar-logo"></div>
         <div className="sidebar-title">
-          <span>SMS-TRUHOSTER</span>
           <span>MD Bilingual College</span>
         </div>
       </div>

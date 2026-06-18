@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import './styles/global.css'
 import StudentPage from "./pages/StudentPage";
 import SubjectPage from "./pages/SubjectPage";
+import TeacherPage from "./pages/TeacherPage";
 
 
 
@@ -15,7 +16,8 @@ function App() {
     "acceuil": <HomePage />,
     "classes": <ClassePage />,
     "eleves": <StudentPage />,
-    "matieres": <SubjectPage />
+    "matieres": <SubjectPage />,
+    "enseignants": <TeacherPage />
   }
 
   const [page, setPage] = useState("acceuil")

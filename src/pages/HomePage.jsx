@@ -36,14 +36,16 @@ export default function HomePage() {
 
 
             <main className="card">
-                <section className="card-body">
+                <div className="card-header">
                     <p
                         style={{
                             fontSize: "18px",
                             fontWeight: "510"
                         }}
                     >Statistiques</p>
+                </div>
 
+                <section className="card-body">
                     <div className="stats-grid">
                         {
                             statistques.map(stat => (

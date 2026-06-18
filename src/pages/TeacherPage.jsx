@@ -1,0 +1,293 @@
+import { use, useEffect, useState } from "react";
+import EmptyState from "../components/EmptyState";
+import { ArrowDownToDot, Book, BookPlus, Delete, DeleteIcon, Edit, Edit2, FileText, IndentDecrease, Nut, PlusCircle, Text, TextIcon, Trash, UserPlus } from "lucide-react";
+import "./StudentPage.css"
+import Modal from "../components/Modal";
+import { classroomApi, teacherApi } from "../api/client";
+import { subjectApi } from "../api/client";
+
+
+export default function TeacherPage() {
+
+  const [errors, setErrors] = useState([])
+  const [modal, setModal] = useState(false)
+
+  const [teachers, setTeachers] = useState([])
+
+  const getTeachers = async () => {
+    try {
+      const response = await teacherApi.getTeachers();
+      const data = response.data
+
+      if (data.success) {
+        setTeachers(data.data)
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+
+    }
+  }
+
+  const [subjects, setSubjects] = useState([])
+  const [classrooms, setClassrooms] = useState([])
+
+
+
+
+  const onClose = () => {
+    setModal(false)
+  }
+
+
+
+
+  useEffect(() => {
+    getTeachers()
+  }, [])
+
+  return (
+    <div className="subject-page">
+      <header>
+        <div>
+          <h1 className="page-title">
+            Gestion des enseignants
+          </h1>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px"
+          }}
+        >
+          <button
+            className="btn primary"
+            onClick={() => {
+              setModal(true)
+            }}
+          >
+            <UserPlus size={15} />
+            <span>Ajouter un enseignant</span>
+          </button>
+        </div>
+      </header>
+
+      <main style={{
+        display: "flex",
+        gap: "10px"
+      }}>
+        <div className="card">
+          <div className="card-header">
+            <div className="section-tabs">
+              <p><strong>M. Eboko</strong></p>
+            </div>
+          </div>
+          {
+            (<div className="table-wrap">
+
+              <table className="table">
+                <thead>
+                  <tr>
+
+                    <th>Matieres</th>
+                    <th>Classes</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {
+                    teachers.map((teacher, i) => (<tr key={teacher.id}>
+                      <td>
+                        {i + 1}
+                      </td>
+                      <td>
+                        {teacher.name}
+                      </td>
+
+                    </tr>))
+                  }
+                </tbody>
+              </table>
+
+            </div>)
+          }
+
+        </div>
+
+        <div className="card"
+          style={{
+            flex: "1"
+          }}
+        >
+          <div className="card-header">
+            <p>Liste des enseignants</p>
+          </div>
+
+          <div className="card-body"
+            style={{ paddingBottom: 0 }}
+          >
+
+            <div className="toolbar">
+
+              <select
+                className="toolbar-select"
+
+              >
+                <option value="">Filtrer les enseignants par classe</option>
+                {
+
+                }
+              </select>
+
+              <button className="btn secondary">
+                Filtrer
+              </button>
+            </div>
+          </div>
+
+          {
+            teachers.length == 0
+              ?
+              (<EmptyState
+                icon={Text}
+                title="Aucun enseignant trouve"
+
+              />)
+              :
+              (<div className="table-wrap">
+
+                <table className="table">
+                  <thead>
+                    <tr>
+
+                      <th>Nom</th>
+                      <th>Telephone</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {
+                      teachers.map((teacher) => (<tr key={teacher.id}>
+
+                        <td>
+                          {teacher.name}
+                        </td>
+                        <td>
+                          {teacher.contact}
+                        </td>
+                        <td
+                          style={{
+                            display: "flex",
+                            gap: "10px",
+                            alignItems: "center"
+                          }}
+                        >
+
+                          <PlusCircle size={15} color="green"
+                            style={{
+                              cursor: "pointer"
+                            }}
+                          />
+                          <Trash size={15} color="red"
+                            style={{
+                              cursor: "pointer"
+                            }}
+                          />
+
+                        </td>
+                      </tr>))
+                    }
+                  </tbody>
+                </table>
+
+              </div>)
+          }
+
+        </div>
+      </main>
+
+
+
+
+      <Modal
+        title={"Ajouter un enseignant"}
+        open={modal}
+        onClose={onClose}
+        footer={
+          <>
+            <button
+              className="btn secondary"
+              onClick={() => setModal(false)}
+            >
+              Annuler
+            </button>
+            <button className="btn primary"
+            >
+              {"Ajouter"}
+            </button>
+          </>
+        }
+      >
+        {
+          <>
+
+            <div className="form-row">
+              <div className="form-group">
+                <div className="form-label">Nom de l'enseignant</div>
+                <input type="text" className="form-control"
+                  placeholder="Nom de l'enseignant"
+
+                />
+              </div>
+              <div className="form-group">
+                <div className="form-label">Numero de Telephone</div>
+                <input type="text" className="form-control"
+                  placeholder="Numero de telephone de l'enseignant"
+
+                />
+              </div>
+            </div>
+
+
+            <div className="form-row">
+
+              <div className="form-group">
+                <div className="form-label">Selectionner la matiere</div>
+                <select type="text" className="form-control"
+
+                >
+                  <option value="">Matiere</option>
+                  {
+                    subjects.map(subject => <option value={subject.id} key={subject.id}>{subject.name}</option>)
+                  }
+                </select>
+              </div>
+
+              <div className="form-group">
+                <div className="form-label">Selectionner la classe</div>
+                <select type="text" className="form-control"
+
+
+                >
+                  <option value="">Classe</option>
+                  {
+                    classrooms.map(classroom => <option value={classroom.id} key={classroom.id}>{classroom.name.toUpperCase()}</option>)
+                  }
+                </select>
+              </div>
+
+            </div>
+          </>
+
+        }
+
+      </Modal>
+
+
+    </div>
+  );
+}

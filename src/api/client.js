@@ -25,3 +25,18 @@ export const studentApi = {
     postStudent: (data) => api.post("/api/v1/students", data),
     deleteStudent: (id) => api.delete(`/api/v1/students/${id}`)
 }
+
+export const subjectApi = {
+    getSubjects: () => api.get("/api/v1/subjects"),
+    postSubject: (data) => api.post("/api/v1/subjects", data),
+    addCoefficient: (data) => api.post("/api/v1/coefficients", data),
+    getCoefficients: () => api.get("/api/v1/coefficients")
+}
+
+export const teacherApi = {
+    getTeachers: () => api.get("/api/v1/teachers"),
+    getTeacher: (id) => api.get(`/api/v1/teachers/${id}`),
+    addClassroom: (data, id) => api.put(`/api/v1/teachers/${id}`, data),
+    addTeacher: (data) => api.post("/api/v1/teachers", data),
+    deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`)
+}
