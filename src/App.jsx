@@ -6,6 +6,7 @@ import './styles/global.css'
 import StudentPage from "./pages/StudentPage";
 import SubjectPage from "./pages/SubjectPage";
 import TeacherPage from "./pages/TeacherPage";
+import NotePage from "./pages/NotePage";
 
 
 
@@ -17,7 +18,8 @@ function App() {
     "classes": <ClassePage />,
     "eleves": <StudentPage />,
     "matieres": <SubjectPage />,
-    "enseignants": <TeacherPage />
+    "enseignants": <TeacherPage />,
+    "notes": <NotePage />
   }
 
   const [page, setPage] = useState("acceuil")

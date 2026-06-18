@@ -17,7 +17,8 @@ export const classroomApi = {
     getLv2s: () => api.get("/api/v1/classrooms/lv2s"),
     getRepartitions: () => api.get("/api/v1/classrooms/repartitions"),
     postClassroom: (data) => api.post("/api/v1/classrooms", data),
-    getClassrooms: () => api.get("/api/v1/classrooms")
+    getClassrooms: () => api.get("/api/v1/classrooms"),
+    getStudents: (id) => api.get(`/api/v1/inscriptions/classrooms/${id}/students`)
 }
 
 export const studentApi = {
@@ -40,4 +41,12 @@ export const teacherApi = {
     addTeacher: (data) => api.post("/api/v1/teachers", data),
     deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`),
     getTeacherClassrooms: (id) => api.get(`/api/v1/teachers/${id}/classrooms`)
+}
+
+export const evaluationApi = {
+    getEvaluations: () => api.get("/api/v1/evaluations")
+}
+
+export const noteApi = {
+    addNotes: (data) => api.post("/api/v1/notes/batch", data)
 }
