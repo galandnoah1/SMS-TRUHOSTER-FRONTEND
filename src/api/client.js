@@ -38,5 +38,6 @@ export const teacherApi = {
     getTeacher: (id) => api.get(`/api/v1/teachers/${id}`),
     addClassroom: (data, id) => api.put(`/api/v1/teachers/${id}`, data),
     addTeacher: (data) => api.post("/api/v1/teachers", data),
-    deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`)
+    deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`),
+    getTeacherClassrooms: (id) => api.get(`/api/v1/teachers/${id}/classrooms`)
 }
