@@ -1,4 +1,4 @@
-import { Layers, Plus, Trash2 } from "lucide-react";
+import { Layers, Plus, Trash } from "lucide-react";
 import "./ClassePage.css";
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
@@ -90,7 +90,7 @@ export default function ClassePage() {
       const response = await classroomApi.postClassroom(classForm);
 
       if (response.data.success) {
-        fetchClassrooms()
+        fetchClassrooms();
       } else {
         console.log(response.data);
 
@@ -134,10 +134,7 @@ export default function ClassePage() {
       </header>
 
       <main>
-
-
         <section className="card">
-
           <div className="card-body">
             <div className="section-tabs">
               {sections.map((section) => (
@@ -190,12 +187,14 @@ export default function ClassePage() {
                       </td>
 
                       <td>
-                        <button
-                          className="btn btn-danger btn-icon"
+                        <Trash
+                          size={15}
+                          color="red"
+                          style={{
+                            cursor: "pointer",
+                          }}
                           onClick={() => setConfirm(classe.id)}
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        />
                       </td>
                     </tr>
                   ))}
@@ -338,7 +337,6 @@ export default function ClassePage() {
               </div>
             </div>
 
-
             <div className="form-group">
               <label className="form-label">Nom de la classe</label>
               <input
@@ -350,7 +348,6 @@ export default function ClassePage() {
                 }
               />
             </div>
-
           </>
         </Modal>
       </main>

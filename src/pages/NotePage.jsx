@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import { Text } from "lucide-react";
+import { Text, PlusCircleIcon, EyeIcon, ImportIcon } from "lucide-react";
 import "./StudentPage.css";
-import { classroomApi, evaluationApi } from "../api/client";
+import { classroomApi, evaluationApi, noteApi } from "../api/client";
 import { subjectApi } from "../api/client";
 
 export default function NotePage() {
   const [errors, setErrors] = useState([]);
+
+  const [fillNotes, setFillNotes] = useState(true);
 
   //Remplir les notes de plusieurs eveles en une matiere d'une evaluation precise
   const [noteForm, setNoteForm] = useState({
@@ -16,30 +18,42 @@ export default function NotePage() {
   const [studentNotes, setStudentNotes] = useState([]);
   const addNotes = async () => {
     try {
-    //   const response = await noteApi.addNotes({
-    //     ...noteForm,
-    //     studentNotes: [...studentNotes],
-    //   });
+      if (noteForm.subjectId == 0) {
+        alert("VEUILLEZ CHOISIR UNE MATIERE");
+        return;
+      }
 
-    //   if (response.data.success) {
-    //     console.log(`Notes saisis avec succes`);
-    console.log(studentNotes);
-    console.log(noteForm);
-    
-    
-    //   } else {
-    //     console.log(`Erreurs lors de la saisie des notes`);
+      if (noteForm.evaluationId == 0) {
+        alert("VEUILLEZ CHOISIR UNE EVALUATION");
+        return;
+      }
 
-    //     setErrors((err) => [...err, response.data.data]);
-    //   }
+      if (studentNotes.length == 0) {
+        alert(
+          "VEUILLEZ CHOISIR UNE CLASSE ET REMPLIR LES NOTES DE CHAQUE ELEVE",
+        );
+        return;
+      }
+
+      const response = await noteApi.addNotes({
+        ...noteForm,
+        studentNotes: [...studentNotes],
+      });
+      console.log(studentNotes);
+      console.log(noteForm);
+
+      if (response.data.success) {
+        alert(`Notes saisis avec succes`);
+      } else {
+        alert(`${response.data.error.toUpperCase()}`);
+
+        setErrors((err) => [...err, response.data.data]);
+      }
     } catch (error) {
       console.log(error.message);
     }
   };
 
-  //Retourne les notes d'un eleve en differentes matieres
-  const [selectedStudent, setSelectedStudent] = useState("Noah");
-  const [studentNote, setStudentNote] = useState([]);
 
   //retourne la liste des salles de classe
   const [classrooms, setClassrooms] = useState([]);
@@ -58,7 +72,7 @@ export default function NotePage() {
 
   //retourne la liste des matieres
   const [subjects, setSubjects] = useState([]);
-  const [subject, setSubject] = useState("")
+  const [subject, setSubject] = useState("");
   const getSubjects = async () => {
     try {
       const response = await subjectApi.getSubjects();
@@ -100,6 +114,45 @@ export default function NotePage() {
     }
   };
 
+  //afficher les notes
+  const [evaluationId, setEvaluationId] = useState(0)
+  const [subjectId, setSubjectId] = useState(0)
+  const [classroomId, setClassroomId] = useState(0)
+  const getStudentNote = async (evaluationId, subjectId, studentId) => {
+   try {
+      if (subjectId == 0) {
+        alert("VEUILLEZ CHOISIR UNE MATIERE");
+        return;
+      }
+
+      if (evaluationId== 0) {
+        alert("VEUILLEZ CHOISIR UNE EVALUATION");
+        return;
+      }
+
+      if (classroomId == 0) {
+        alert(
+          "VEUILLEZ CHOISIR UNE CLASSE",
+        );
+        return;
+      }
+
+      const response = await noteApi.getStudentNote(studentId, evaluationId, subjectId);
+      
+
+      if (response.data.success) {
+        return response.data.data
+      } else {
+        alert(`${response.data.error.toUpperCase()}`);
+
+        setErrors((err) => [...err, response.data.data]);
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
+
+
   useEffect(() => {
     getClassrooms();
     getSubjects();
@@ -113,7 +166,16 @@ export default function NotePage() {
           <h1 className="page-title">Gestion des notes</h1>
         </div>
 
-        
+        <div className="btn-bloc" style={{ display: "flex", gap: "10px" }}>
+          <button className="btn primary" onClick={() => setFillNotes(true)}>
+            <PlusCircleIcon size={18} />
+            <span>Remplir les notes</span>
+          </button>
+          <button className="btn primary" onClick={()=> setFillNotes(false)}>
+            <EyeIcon size={18} />
+            <span>Afficher les notes</span>
+          </button>
+        </div>
       </header>
 
       <main
@@ -122,158 +184,252 @@ export default function NotePage() {
           gap: "10px",
         }}
       >
-        {studentNote.length != 0 && (
-          <div className="card">
+        {fillNotes ? (
+          <div
+            className="card"
+            style={{
+              flex: "1",
+            }}
+          >
             <div className="card-header">
-              <div className="section-tabs">
-                <p>
-                  <strong>{selectedStudent}</strong>
-                </p>
+              <p>REMPLISSAGE DES NOTES</p>
+
+              <div>
+                <button className="btn primary" onClick={() => addNotes()}>
+                  Remplir
+                </button>
               </div>
             </div>
-            {
+
+            <div className="card-body" style={{ paddingBottom: 0 }}>
+              <div className="toolbar">
+                <select
+                  className="toolbar-select"
+                  value={classroom}
+                  onChange={(e) => {
+                    getStudents(e.target.value);
+                    setClassroom(e.target.value);
+                  }}
+                >
+                  <option value="0">Choisir une classe</option>
+                  {classrooms.map((classroom) => (
+                    <option value={classroom.id} key={classroom.id}>
+                      {classroom.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={noteForm.subjectId}
+                  onChange={(e) => {
+                    setNoteForm((prev) => ({
+                      ...prev,
+                      subjectId: e.target.value,
+                    }));
+                  }}
+                >
+                  <option value="">Choisir une matiere</option>
+                  {subjects.map((subject) => (
+                    <option value={subject.id} key={subject.id}>
+                      {subject.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={noteForm.evaluationId}
+                  onChange={(e) =>
+                    setNoteForm((prev) => ({
+                      ...prev,
+                      evaluationId: e.target.value,
+                    }))
+                  }
+                >
+                  <option value="">Choisir une evaluation</option>
+                  {evaluations.map((evaluation) => (
+                    <option value={evaluation.id} key={evaluation.id}>
+                      {evaluation.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {students.length == 0 ? (
+              <EmptyState icon={Text} title="Veuillez choisir une classe" />
+            ) : (
               <div className="table-wrap">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Matieres</th>
-                      <th>Notes</th>
+                      <th>Nom</th>
+                      <th>Matricule</th>
+                      <th>Note</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {studentNote.map((note, i) => (
-                      <tr key={i}>
-                        <td>{note.subject}</td>
-                        <td>{note.value}</td>
+                    {students.map((student) => (
+                      <tr key={student.id}>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.lastname.toUpperCase() +
+                            " " +
+                            student.firstname.toUpperCase()}
+                        </td>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.matricule.toUpperCase()}
+                        </td>
+                        <td>
+                          <input
+                            style={{ width: "80px" }}
+                            type="text"
+                            className="form-control"
+                            onChange={(e) =>
+                              setStudentNotes((prev) => {
+                                const existing = prev.find(
+                                  (note) => note.studentId == student.id,
+                                );
+
+                                if (existing) {
+                                  return prev.map((v) =>
+                                    v.studentId == existing.studentId
+                                      ? {
+                                          studentId: student.id,
+                                          value_: e.target.value,
+                                        }
+                                      : v,
+                                  );
+                                }
+
+                                return [
+                                  ...prev,
+                                  {
+                                    studentId: student.id,
+                                    value_: e.target.value,
+                                  },
+                                ];
+                              })
+                            }
+                          />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            }
+            )}
+          </div>
+        ) : (
+          <div
+            className="card"
+            style={{
+              flex: "1",
+            }}
+          >
+            <div className="card-header">
+              <p>AFFICHAGE DES NOTES</p>
+
+              <button className="btn primary"
+                onClick={()=> {
+                   if(classroomId !=0)
+                   {
+                      getStudents(classroomId);
+                   }else
+                   {
+                    alert("VEUILLEZ CHOISIR UNE CLASSE")
+                   }
+
+
+                }}
+              >Afficher</button>
+            </div>
+
+            <div className="card-body" style={{ paddingBottom: 0 }}>
+              <div className="toolbar">
+                <select
+                  className="toolbar-select"
+                  value={classroomId}
+                  onChange={(e) => {
+                    setClassroomId(e.target.value);
+                  }}
+                >
+                  <option value="0">Choisir une classe</option>
+                  {classrooms.map((classroom) => (
+                    <option value={classroom.id} key={classroom.id}>
+                      {classroom.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={subjectId}
+                  onChange={(e) => {
+                    setSubjectId(e.target.value)
+                  }}
+                >
+                  <option value="">Choisir une matiere</option>
+                  {subjects.map((subject) => (
+                    <option value={subject.id} key={subject.id}>
+                      {subject.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={evaluationId}
+                  onChange={(e) => setEvaluationId(e.target.value)}
+                >
+                  <option value="">Choisir une evaluation</option>
+                  {evaluations.map((evaluation) => (
+                    <option value={evaluation.id} key={evaluation.id}>
+                      {evaluation.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {students.length == 0 ? (
+              <EmptyState icon={Text} title="Veuillez choisir une classe" />
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Matricule</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {students.map((student) => (
+                      <tr key={student.id}>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.lastname.toUpperCase() +
+                            " " +
+                            student.firstname.toUpperCase()}
+                        </td>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.matricule.toUpperCase()}
+                        </td>
+                        <td>
+                          {
+                            
+                          }
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
-
-        <div
-          className="card"
-          style={{
-            flex: "1",
-          }}
-        >
-          <div className="card-header">
-            <p>Remplissage des notes</p>
-
-            <div>
-                <button className="btn primary"
-                    onClick={() => addNotes()}
-                >Remplir</button>
-            </div>
-          </div>
-
-          <div className="card-body" style={{ paddingBottom: 0 }}>
-            <div className="toolbar">
-              <select
-                className="toolbar-select"
-                value={classroom}
-                onChange={(e) => {
-                getStudents(e.target.value)
-                  setClassroom(e.target.value);
-                }}
-              >
-                <option value="0">Choisir une classe</option>
-                {classrooms.map((classroom) => (
-                  <option value={classroom.id} key={classroom.id}>
-                    {classroom.name.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                className="toolbar-select"
-                value={noteForm.subjectId}
-                onChange={(e) =>
-                 {
-                     setNoteForm((prev) => ({
-                    ...prev,
-                    subjectId: e.target.value,
-                  }))
-                 }
-                }
-              >
-                <option value="">Choisir une matiere</option>
-                {subjects.map((subject) => (
-                  <option value={subject.id} key={subject.id}>
-                    {subject.name.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                className="toolbar-select"
-                value={noteForm.evaluationId}
-                onChange={(e) =>
-                  setNoteForm((prev) => ({
-                    ...prev,
-                    evaluationId: e.target.value,
-                  }))
-                }
-              >
-                <option value="">Choisir une evaluation</option>
-                {evaluations.map((evaluation) => (
-                  <option value={evaluation.id} key={evaluation.id}>
-                    {evaluation.name.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {students.length == 0 ? (
-            <EmptyState icon={Text} title="Veuillez choisir une classe" />
-          ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Nom</th>
-                    <th>Matricule</th>
-                    <th>Note</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {students.map((student) => (
-                    <tr key={student.id}>
-                      <td style={{fontWeight:"bold"}}>{student.lastname.toUpperCase() + " " + student.firstname.toUpperCase()}</td>
-                      <td style={{fontWeight:"bold"}}>{student.matricule.toUpperCase()}</td>
-                      <td>
-                        <input
-                            style={{width: "80px"}}
-                          type="text"
-                          className="form-control"
-                          onInput={(e) =>
-                            setStudentNotes((prev) => [
-                              ...prev,
-                              {
-                                studentId: student.id,
-                                value_: e.target.value,
-                              },
-                            ])}
-                
-                        />
-                      </td>
-                      
-                    </tr>
-                  ))}
-                </tbody>
-
-                    
-               
-              </table>
-            </div>
-          )}
-        </div>
       </main>
     </div>
   );

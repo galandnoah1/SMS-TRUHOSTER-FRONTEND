@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Users, Trash2, Edit3, Search, UserPlus2, Save } from "lucide-react";
+import { Users, Trash, Edit3, Search, UserPlus2, Save } from "lucide-react";
 import { classroomApi, getAcademicyears, studentApi } from "../api/client";
 import EmptyState from "../components/EmptyState";
 import Modal from "../components/Modal";
@@ -49,6 +49,7 @@ export default function StudentPage() {
       const response = await studentApi.deleteStudent(id)
 
       if (response.data.success) {
+        fetchStudents()
         console.log(`Suppression de l'eleve reussi`);
 
       }
@@ -244,20 +245,15 @@ export default function StudentPage() {
                     </td>
                     <td>
                       <div className="table-actions">
-                        <button
-                          className="btn btn-ghost btn-icon"
-                          onClick={() => openEdit(student)}
-                          title="Modifier"
-                        >
-                          <Edit3 size={15} />
-                        </button>
-                        <button
-                          className="btn btn-danger btn-icon"
-                          onClick={() => { deleteStudent(student.id) }}
-                          title="Supprimer"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+               
+                        <Trash
+                          size={15}
+                          color="red"
+                          style={{
+                            cursor: "pointer",
+                          }}
+                          onClick={() => deleteStudent(student.id)}
+                        />
                       </div>
                     </td>
                   </tr>
