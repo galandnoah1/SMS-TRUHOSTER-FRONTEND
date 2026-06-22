@@ -14,6 +14,7 @@ export default function NotePage() {
   const [noteForm, setNoteForm] = useState({
     evaluationId: 0,
     subjectId: 0,
+    classroomId: 0,
   });
   const [studentNotes, setStudentNotes] = useState([]);
   const addNotes = async () => {
@@ -53,7 +54,6 @@ export default function NotePage() {
       console.log(error.message);
     }
   };
-
 
   //retourne la liste des salles de classe
   const [classrooms, setClassrooms] = useState([]);
@@ -115,43 +115,44 @@ export default function NotePage() {
   };
 
   //afficher les notes
-  const [evaluationId, setEvaluationId] = useState(0)
-  const [subjectId, setSubjectId] = useState(0)
-  const [classroomId, setClassroomId] = useState(0)
-  const getStudentNote = async (evaluationId, subjectId, studentId) => {
-   try {
+  const [evaluationId, setEvaluationId] = useState(0);
+  const [subjectId, setSubjectId] = useState(0);
+  const [classroomId, setClassroomId] = useState(0);
+  const [notes, setNotes] = useState([])
+  const getStudentNote = async (classroomId, evaluationId, subjectId) => {
+    try {
       if (subjectId == 0) {
         alert("VEUILLEZ CHOISIR UNE MATIERE");
         return;
       }
 
-      if (evaluationId== 0) {
+      if (evaluationId == 0) {
         alert("VEUILLEZ CHOISIR UNE EVALUATION");
         return;
       }
 
       if (classroomId == 0) {
-        alert(
-          "VEUILLEZ CHOISIR UNE CLASSE",
-        );
+        alert("VEUILLEZ CHOISIR UNE CLASSE");
         return;
       }
 
-      const response = await noteApi.getStudentNote(studentId, evaluationId, subjectId);
-      
+      const response = await noteApi.getStudentNote(
+        classroomId,
+        evaluationId,
+        subjectId,
+      );
 
-      if (response.data.success) {
-        return response.data.data
+      if (response.status >= 200) {
+        setNotes(response.data)
       } else {
         alert(`${response.data.error.toUpperCase()}`);
 
-        setErrors((err) => [...err, response.data.data]);
+        setErrors((err) => [...err, response.data]);
       }
     } catch (error) {
       console.log(error.message);
     }
-  }
-
+  };
 
   useEffect(() => {
     getClassrooms();
@@ -171,7 +172,7 @@ export default function NotePage() {
             <PlusCircleIcon size={18} />
             <span>Remplir les notes</span>
           </button>
-          <button className="btn primary" onClick={()=> setFillNotes(false)}>
+          <button className="btn primary" onClick={() => setFillNotes(false)}>
             <EyeIcon size={18} />
             <span>Afficher les notes</span>
           </button>
@@ -209,6 +210,10 @@ export default function NotePage() {
                   onChange={(e) => {
                     getStudents(e.target.value);
                     setClassroom(e.target.value);
+                    setNoteForm((prev) => ({
+                      ...prev,
+                      classroomId: e.target.value,
+                    }));
                   }}
                 >
                   <option value="0">Choisir une classe</option>
@@ -258,7 +263,7 @@ export default function NotePage() {
             </div>
 
             {students.length == 0 ? (
-              <EmptyState icon={Text} title="Veuillez choisir une classe" />
+              <EmptyState icon={Text} title="Veuillez choisir une classe, une matiere et une evaluation" />
             ) : (
               <div className="table-wrap">
                 <table className="table">
@@ -331,19 +336,14 @@ export default function NotePage() {
             <div className="card-header">
               <p>AFFICHAGE DES NOTES</p>
 
-              <button className="btn primary"
-                onClick={()=> {
-                   if(classroomId !=0)
-                   {
-                      getStudents(classroomId);
-                   }else
-                   {
-                    alert("VEUILLEZ CHOISIR UNE CLASSE")
-                   }
-
-
+              <button
+                className="btn primary"
+                onClick={() => {
+                 getStudentNote(classroomId, evaluationId, subjectId)
                 }}
-              >Afficher</button>
+              >
+                Afficher
+              </button>
             </div>
 
             <div className="card-body" style={{ paddingBottom: 0 }}>
@@ -352,7 +352,7 @@ export default function NotePage() {
                   className="toolbar-select"
                   value={classroomId}
                   onChange={(e) => {
-                    setClassroomId(e.target.value);
+                    setClassroomId(e.target.value)
                   }}
                 >
                   <option value="0">Choisir une classe</option>
@@ -367,7 +367,7 @@ export default function NotePage() {
                   className="toolbar-select"
                   value={subjectId}
                   onChange={(e) => {
-                    setSubjectId(e.target.value)
+                    setSubjectId(e.target.value);
                   }}
                 >
                   <option value="">Choisir une matiere</option>
@@ -393,35 +393,35 @@ export default function NotePage() {
               </div>
             </div>
 
-            {students.length == 0 ? (
-              <EmptyState icon={Text} title="Veuillez choisir une classe" />
+            {notes.length == 0 ? (
+              <EmptyState icon={Text} title="Choisir une classe, une matiere et une evaluation" />
             ) : (
               <div className="table-wrap">
                 <table className="table">
                   <thead>
                     <tr>
                       <th>Nom</th>
-                      <th>Matricule</th>
+                      <th>Evaluation</th>
+                      <th>Matieres</th>
+                      <th>Classe</th>
                       <th>Note</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {students.map((student) => (
-                      <tr key={student.id}>
+                    {notes.map((note) => (
+                      <tr key={note.id}>
                         <td style={{ fontWeight: "bold" }}>
-                          {student.lastname.toUpperCase() +
-                            " " +
-                            student.firstname.toUpperCase()}
-                        </td>
-                        <td style={{ fontWeight: "bold" }}>
-                          {student.matricule.toUpperCase()}
+                          {note.studentName.toUpperCase()}
                         </td>
                         <td>
-                          {
-                            
-                          }
+                          {note.evaluation}
                         </td>
+                        <td style={{ fontWeight: "bold" }}>
+                          {note.subject}
+                        </td>
+                        <td>{note.classroom}</td>
+                        <td>{note.value_}</td>
                       </tr>
                     ))}
                   </tbody>

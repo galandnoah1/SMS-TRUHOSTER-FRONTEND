@@ -221,7 +221,9 @@ export default function TeacherPage() {
                 <tbody>
                   {teachers.map((teacher) => (
                     <tr key={teacher.id}>
-                      <td onClick={() => getTeacherClassrooms(teacher.id)}>
+                      <td onClick={() => getTeacherClassrooms(teacher.id)}
+                        style={{cursor: "pointer"}}  
+                      >
                         {teacher.name}
                       </td>
                       <td>{teacher.contact}</td>

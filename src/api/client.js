@@ -49,5 +49,5 @@ export const evaluationApi = {
 
 export const noteApi = {
     addNotes: (data) => api.post("/api/v1/notes/batch", data),
-    getStudentNote: (studentId, evaluationId, subjectId) => api.get(`/api/v1/notes/students/${studentId}/evaluations/${evaluationId}/subjects/${subjectId}`)
+    getStudentNote: (classroomId, evaluationId, subjectId) => api.get(`/api/v1/notes/classrooms/${classroomId}/evaluations/${evaluationId}/subjects/${subjectId}`)
 }
