@@ -7,6 +7,7 @@ import StudentPage from "./pages/StudentPage";
 import SubjectPage from "./pages/SubjectPage";
 import TeacherPage from "./pages/TeacherPage";
 import NotePage from "./pages/NotePage";
+import BulletinPage from "./pages/BulletinPage";
 
 
 
@@ -19,7 +20,8 @@ function App() {
     "eleves": <StudentPage />,
     "matieres": <SubjectPage />,
     "enseignants": <TeacherPage />,
-    "notes": <NotePage />
+    "notes": <NotePage />,
+    "bulletins": <BulletinPage />
   }
 
   const [page, setPage] = useState("acceuil")

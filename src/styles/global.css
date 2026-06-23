@@ -143,6 +143,76 @@ section {
   gap: 6px;
 }
 
+.table.bulletin tr > td {
+  padding: 3px !important;
+}
+
+.table.bulletin tr > td span:last-child {
+  display: inline-block;
+  margin-left: 10px;
+  font-weight: 600;
+}
+
+.table.bulletin tbody tr,
+.table.bulletin tbody tr > td {
+  border: 2px solid black !important;
+}
+
+.table.bulletin tbody tr.subject-group > td:first-child {
+  border-right: none !important;
+  border-bottom: none !important ;
+  border-top: none !important;
+}
+
+.table.bulletin tbody tr.subject-group {
+  border: 1px solid beige !important;
+}
+
+.table.bulletin .subject-group-total > td {
+  border: none !important;
+}
+
+.table.bulletin > .group {
+  border: none !important;
+}
+
+.table.bulletin .group td {
+  border: none !important;
+}
+
+.table.bulletin .total td:last-child,
+.table.bulletin {
+  border: none !important;
+}
+
+.table.bulletin .discipline {
+  padding: 0px !important;
+  border: none !important;
+}
+
+.table.bulletin .discipline > tr {
+  border-top: none !important;
+  border-bottom: none !important;
+  /* background-color: #ef4444; */
+}
+
+.table.bulletin .conduite {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.table.bulletin .conduite > p:nth-child(2) {
+  border-inline: 2px solid black;
+
+}
+
+.table.bulletin .conduite > p {
+  width: 100%;
+  text-align: center;
+ 
+}
+
 /**** CARDS *****/
 .card {
   background: var(--card);
@@ -150,7 +220,7 @@ section {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-3);
   max-height: calc(100vh - 200px);
-  overflow-y: auto
+  overflow-y: auto;
 }
 
 .card-header {
@@ -270,7 +340,9 @@ section {
   padding: 0 30px 0 12px;
   font-size: 14px;
   outline: none;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
   appearance: none;
   cursor: pointer;
   color: var(--text);

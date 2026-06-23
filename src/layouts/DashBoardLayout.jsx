@@ -18,9 +18,7 @@ export default function DashBoardLayout({ children, navigate }) {
                 <main className="main-content">
                     {children}
                 </main>
-                <p
-                    className="powered-by"
-                ><a href="tel:+237697926026">powered by TRUHOSTER</a></p>
+
             </div>
         </div>
     );

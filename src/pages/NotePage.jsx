@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import { Text, PlusCircleIcon, EyeIcon, ImportIcon } from "lucide-react";
+import { Text, PlusCircleIcon, EyeIcon} from "lucide-react";
 import "./StudentPage.css";
 import { classroomApi, evaluationApi, noteApi } from "../api/client";
 import { subjectApi } from "../api/client";
