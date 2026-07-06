@@ -330,6 +330,7 @@ export default function BulletinPage() {
             </div>
           )}
         </div>
+<<<<<<< Updated upstream
 
         {view && bulletinData && (
           <div className="card" style={{ flex: "1" }}>
@@ -345,6 +346,8 @@ export default function BulletinPage() {
             <BulletinComponent bulletin={bulletinData} />
           </div>
         )}
+=======
+>>>>>>> Stashed changes
       </main>
     </div>
   );
