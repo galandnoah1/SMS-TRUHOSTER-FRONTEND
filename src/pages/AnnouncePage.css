@@ -1,0 +1,148 @@
+/* AnnouncePage.css */
+
+.announce-page header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/**** LISTE DES PUBLICATIONS ****/
+.announce-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.announce-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  transition: background 0.15s;
+}
+
+.announce-item:last-child {
+  border-bottom: none;
+}
+
+.announce-item:hover {
+  background: var(--green-50);
+}
+
+.announce-item.priority-importante {
+  border-left-color: #f59e0b;
+}
+
+.announce-item.priority-urgente {
+  border-left-color: #ef4444;
+}
+
+.announce-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.announce-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.announce-pin-icon {
+  color: var(--green-600);
+  flex-shrink: 0;
+}
+
+.announce-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.announce-content {
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0 0 8px;
+  white-space: pre-line;
+}
+
+.announce-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.announce-meta .dot {
+  color: var(--text-3);
+}
+
+.announce-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.announce-actions svg.pinned {
+  color: var(--green-600);
+  fill: var(--green-100);
+}
+
+/**** BADGES DE PRIORITE ****/
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-large);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-normale {
+  background: var(--green-50);
+  color: var(--green-700);
+}
+
+.badge-importante {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-urgente {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/**** FORM ****/
+.announce-textarea {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.announce-pin-toggle .form-label {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.announce-pin-toggle input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
