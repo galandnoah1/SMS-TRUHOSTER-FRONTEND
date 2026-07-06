@@ -1,6 +1,6 @@
-import { use, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import { ArrowDownToDot, Book, BookPlus, Delete, DeleteIcon, Edit, Edit2, FileText, IndentDecrease, Nut, PlusCircle, Text, TextIcon, Trash, UserPlus } from "lucide-react";
+import {  PlusCircle, Text, Trash, UserPlus } from "lucide-react";
 import "./StudentPage.css"
 import Modal from "../components/Modal";
 import { classroomApi, teacherApi } from "../api/client";
@@ -31,6 +31,39 @@ export default function TeacherPage() {
     }
   }
 
+  const getSubjects = async () => {
+    try {
+      const response = await subjectApi.getSubjects();
+      const data = response.data
+
+      if (data.success) {
+        setSubjects(data.data)
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+
+    }
+  }
+
+    const getClassrooms = async () => {
+    try {
+      const response = await classroomApi.getClassrooms();
+      const data = response.data
+
+      if (data.success) {
+        setClassrooms(data.data)
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+
+    }
+  }
+
+
   const [subjects, setSubjects] = useState([])
   const [classrooms, setClassrooms] = useState([])
 
@@ -46,6 +79,8 @@ export default function TeacherPage() {
 
   useEffect(() => {
     getTeachers()
+    getSubjects()
+    getClassrooms()
   }, [])
 
   return (
@@ -80,7 +115,7 @@ export default function TeacherPage() {
         display: "flex",
         gap: "10px"
       }}>
-        <div className="card">
+        {/* <div className="card">
           <div className="card-header">
             <div className="section-tabs">
               <p><strong>M. Eboko</strong></p>
@@ -116,7 +151,7 @@ export default function TeacherPage() {
             </div>)
           }
 
-        </div>
+        </div> */}
 
         <div className="card"
           style={{
@@ -133,7 +168,7 @@ export default function TeacherPage() {
 
             <div className="toolbar">
 
-              <select
+              {/* <select
                 className="toolbar-select"
 
               >
@@ -145,7 +180,7 @@ export default function TeacherPage() {
 
               <button className="btn secondary">
                 Filtrer
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -163,10 +198,10 @@ export default function TeacherPage() {
                 <table className="table">
                   <thead>
                     <tr>
-
                       <th>Nom</th>
                       <th>Telephone</th>
-                      <th>Actions</th>
+                      <th>Classe</th>
+                      <th>Matiere</th>
                     </tr>
                   </thead>
 
@@ -180,25 +215,11 @@ export default function TeacherPage() {
                         <td>
                           {teacher.contact}
                         </td>
-                        <td
-                          style={{
-                            display: "flex",
-                            gap: "10px",
-                            alignItems: "center"
-                          }}
-                        >
-
-                          <PlusCircle size={15} color="green"
-                            style={{
-                              cursor: "pointer"
-                            }}
-                          />
-                          <Trash size={15} color="red"
-                            style={{
-                              cursor: "pointer"
-                            }}
-                          />
-
+                        <td>
+                          {teacher.classroomList[0].classRoom}
+                        </td>
+                        <td>
+                          {teacher.classroomList[0].subject}
                         </td>
                       </tr>))
                     }

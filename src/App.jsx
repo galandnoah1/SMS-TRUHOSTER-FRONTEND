@@ -8,7 +8,8 @@ import SubjectPage from "./pages/SubjectPage";
 import TeacherPage from "./pages/TeacherPage";
 import NotePage from "./pages/NotePage";
 import BulletinPage from "./pages/BulletinPage";
-
+import SchoolFeePage from "./pages/SchoolFeePage";
+import AnnouncePage from "./pages/AnnouncePage";
 
 
 
@@ -21,7 +22,9 @@ function App() {
     "matieres": <SubjectPage />,
     "enseignants": <TeacherPage />,
     "notes": <NotePage />,
-    "bulletins": <BulletinPage />
+    "bulletins": <BulletinPage />,
+    "scolarite": <SchoolFeePage />,
+    "annonces": <AnnouncePage />
   }
 
   const [page, setPage] = useState("acceuil")
@@ -36,6 +39,7 @@ function App() {
         children={pages[page]}
         navigate={changePage}
       />
+      
     </>
   );
 }

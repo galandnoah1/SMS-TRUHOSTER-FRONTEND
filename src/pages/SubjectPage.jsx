@@ -210,7 +210,7 @@ export default function SubjectPage() {
       }}>
         <div className="card">
           <div className="card-header">
-            <div className="section-tabs">
+            {/* <div className="section-tabs">
               {sections.map((section) => (
                 <button
                   className={`btn small${section_.toLowerCase() == section.name.toLowerCase() ? " active" : ""} ${section.name.toLowerCase() === "anglophone" ? " anglophone" : " fracophone"}`}
@@ -220,7 +220,7 @@ export default function SubjectPage() {
                   <span>{section.name.toLowerCase()}</span>
                 </button>
               ))}
-            </div>
+            </div> */}
           </div>
           {
             subjects.length == 0
@@ -274,7 +274,7 @@ export default function SubjectPage() {
             style={{ paddingBottom: 0 }}
           >
 
-            <div className="toolbar">
+            {/* <div className="toolbar">
 
               <select
                 className="toolbar-select"
@@ -309,7 +309,7 @@ export default function SubjectPage() {
               <button className="btn secondary">
                 Filtrer
               </button>
-            </div>
+            </div> */}
           </div>
 
           {

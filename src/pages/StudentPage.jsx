@@ -159,7 +159,7 @@ export default function StudentPage() {
 
           <div className="toolbar">
 
-            <select
+            {/* <select
               className="toolbar-select"
               value={filterClass}
               ref={selectRef}
@@ -175,7 +175,7 @@ export default function StudentPage() {
                   {classe.name}
                 </option>
               ))}
-            </select>
+            </select> */}
           </div>
         </div>
 
