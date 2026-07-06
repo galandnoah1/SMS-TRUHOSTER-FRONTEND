@@ -1,0 +1,48 @@
+/* SchoolFeePage.css */
+
+.school-fee-page header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fee-total {
+  font-weight: 700;
+  color: var(--green-700);
+}
+
+.school-fee-page input:disabled {
+  background: var(--bg-color);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+.fee-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-2);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.fee-status-btn:hover {
+  border-color: var(--green-500);
+  background: var(--green-50);
+}
+
+.fee-status-btn.paid {
+  background: var(--green-50);
+  border-color: var(--green-500);
+  color: var(--green-700);
+}
