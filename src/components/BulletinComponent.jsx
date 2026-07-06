@@ -1,414 +1,495 @@
 import "./BulletinComponent.css";
 
-/**
- * BulletinComponent
- * ------------------
- * Composant "pur" (aucun fetch, aucun state global) : il reçoit toutes les
- * données via la prop `bulletin` et se contente de les afficher.
- * La récupération des données (élève, notes, évaluation choisie, etc.)
- * reste de la responsabilité de la page parente (ex: BulletinPage.jsx),
- * qui construit l'objet `bulletin` puis fait :
- *
- *   <BulletinComponent bulletin={bulletinData} />
- *
- * Forme attendue de `bulletin` (voir aussi buildEmptyBulletin ci-dessous
- * pour un exemple complet) :
- *
- * {
- *   etablissement: {
- *     nomFr, nomEn, devise, ministereFr, ministereEn,
- *     bpFr, bpEn, email, quartier, logoUrl
- *   },
- *   trimestre: "TRIMESTRE N° I",
- *   anneeScolaire: "2025/2026",
- *   eleve: {
- *     nom, dateLieuNaissance, adresse, matricule,
- *     classe, section, effectif, redoublant
- *   },
- *   groupes: [
- *     {
- *       titre: "GROUPE A : MATIERES LITTERAIRES",
- *       matieres: [
- *         { nom, cci, cc2, coef, appreciation, enseignant }
- *       ]
- *     },
- *     ...
- *   ],
- *   conduite: {
- *     retardJust, retardNonJust, absJust, absNonJust,
- *     avertissement, blame, exclusion
- *   },
- *   performanceClasse: { moyGenerale, moyennePremier, moyenneDernier },
- *   travailEleve: {
- *     moyenneCC1, moyenneCC2, moyenneTrimestre,
- *     rangTrimestriel, tableauHonneur
- *   },
- *   appreciationGenerale: "Non acquis (NA)",
- *   dateEdition: "5/7/2026",
- * }
- */
+import React from "react";
 
-// ---------------------------------------------------------------------------
-// Helpers de calcul (aucune valeur codée en dur : tout est dérivé des notes)
-// ---------------------------------------------------------------------------
 
-const round2 = (n) => Math.round(n * 100) / 100;
+function BulletinFooter({
+  totalCoef,
+  totalNote,
+  classePerformance = {},
+  travailEleve = {},
+  appreciation,
+  dateEtablissement,
+  poweredBy = "Powered by Truhoster SARL",
+}) {
+  const conduiteLabels = [
+    "Retard. Just (h)",
+    "Retard. Non Just (h)",
+    "Abs. Just (h)",
+    "Abs. Non Just(h)",
+    "Avertissement conduite",
+    "Blâme conduite",
+    "Exclusion (Jrs)",
+  ];
 
-/** Moyenne d'une matière à partir de CCI (50%) et CC2 (50%). */
-function moyenneMatiere(matiere) {
-  const cci = Number(matiere.cci) || 0;
-  const cc2 = Number(matiere.cc2) || 0;
-  return round2((cci + cc2) / 2);
+  const gridStyle = {
+    width: "210mm",
+    boxSizing: "border-box",
+    margin: "0 auto",
+    display: "grid",
+    gridTemplateColumns: "1.6fr 0.5fr 0.5fr 0.5fr 0.7fr 1.3fr 0.9fr 1.3fr 1fr",
+    gridAutoRows: "minmax(28px, auto)",
+    fontFamily: "Arial, sans-serif",
+    fontSize: "10px",
+    borderTop: "1px solid #000",
+    borderLeft: "1px solid #000",
+    background: "#fff",
+  };
+
+  const cellBase = {
+    borderRight: "1px solid #000",
+    borderBottom: "1px solid #000",
+    padding: "4px 6px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    textAlign: "center",
+  };
+
+  const cell = (col, row, extra = {}) => ({
+    style: { ...cellBase, gridColumn: col, gridRow: row, ...extra },
+  });
+
+  return (
+    <div style={gridStyle}>
+      {/* Ligne 1 : DISCIPLINE / TOTAL */}
+      <div {...cell("1 / 6", "1", { justifyContent: "flex-start", fontWeight: "bold", fontSize: "14px" })}>
+        DISCIPLINE
+      </div>
+      <div {...cell("6", "1", { fontWeight: "bold" })}>TOTAL</div>
+      <div {...cell("7", "1", { fontWeight: "bold" })}>{totalCoef}</div>
+      <div {...cell("8 / 10", "1", { fontWeight: "bold" })}>{totalNote}</div>
+
+      {/* Ligne 2 : en-têtes */}
+      <div {...cell("1", "2", { justifyContent: "flex-start", whiteSpace: "nowrap" })}>
+        Conduite Travail
+      </div>
+      <div {...cell("2", "2", { minHeight: 28 })} />
+      <div {...cell("3", "2", { minHeight: 28 })} />
+      <div {...cell("4", "2", { minHeight: 28 })} />
+      <div {...cell("5", "2", { fontStyle: "italic" })}>Annuel</div>
+      <div {...cell("6 / 8", "2", { fontWeight: "bold" })}>PERFORMANCE DE LA CLASSE</div>
+      <div {...cell("8 / 10", "2", { fontWeight: "bold" })}>TRAVAIL DE L'ELEVE</div>
+
+      {/* Lignes 3 à 9 : conduite */}
+      {conduiteLabels.map((label, i) => {
+        const row = i + 3;
+        return (
+          <React.Fragment key={label}>
+            <div {...cell("1", row, { justifyContent: "flex-start", whiteSpace: "nowrap" })}>
+              {label}
+            </div>
+            <div {...cell("2", row, { minHeight: 28 })} />
+            <div {...cell("3", row, { minHeight: 28 })} />
+            <div {...cell("4", row, { minHeight: 28 })} />
+            <div {...cell("5", row, { minHeight: 28 })} />
+          </React.Fragment>
+        );
+      })}
+
+      {/* Performance de la classe : rows 3-5, puis case vide fusionnée rows 6-9 */}
+      <div {...cell("6", "3", { justifyContent: "flex-start" })}>Moy Géné. Classe</div>
+      <div {...cell("7", "3", { fontWeight: "bold" })}>{classePerformance.moyenneClasse} /20</div>
+
+      <div {...cell("6", "4", { justifyContent: "flex-start" })}>Moy.  Du Premier.</div>
+      <div {...cell("7", "4", { fontWeight: "bold" })}>{classePerformance.moyennePremier} /20</div>
+
+      <div {...cell("6", "5", { justifyContent: "flex-start" })}>Moy. du Dernier</div>
+      <div {...cell("7", "5", { fontWeight: "bold" })}>{classePerformance.moyenneDernier} /20</div>
+
+      <div {...cell("6 / 8", "6 / 10", { border: "none" })} />
+
+      {/* Travail de l'élève */}
+      <div {...cell("8", "3 / 6")}>Moyenne CC1</div>
+      <div {...cell("9", "3 / 6", { fontWeight: "bold" })}>{travailEleve.moyenneCC1}</div>
+
+      <div {...cell("8", "6", {borderLeft: "1px solid #000"})}>Moyenne CC2</div>
+      <div {...cell("9", "6", { fontWeight: "bold",  })}>{travailEleve.moyenneCC2}</div>
+
+      <div {...cell("8", "7", {borderLeft: "1px solid #000"})}>Moyenne 1er Trimestre</div>
+      <div {...cell("9", "7", { fontWeight: "bold" })}>{travailEleve.moyenne2eTrimestre}</div>
+
+      <div {...cell("8", "8", {borderLeft: "1px solid #000"})}>Rang trimestriel</div>
+      <div {...cell("9", "8", { fontWeight: "bold", fontSize: "10px" })}>{travailEleve.rangTrimestriel}</div>
+
+      <div {...cell("8", "9", {borderLeft: "1px solid #000", borderBottom:"none"})}>Tableau d'honneur</div>
+      <div {...cell("9", "9", { fontWeight: "bold", borderBottom:"none" })}>{travailEleve.tableauHonneur}</div>
+
+      {/* Visa parent / Appréciation */}
+      <div {...cell("1 / 6", "10", { fontWeight: "bold" })}>VISA ET NOM(S) DU PARENT</div>
+      <div {...cell("6 / 10", "10", { fontWeight: "bold", borderTop: "1px solid #000" })}>APPRECIATION DU TRAVAIL ET OBSERVATIONS</div>
+
+      <div {...cell("1 / 6", "11", { minHeight: 45 })} />
+      <div {...cell("6 / 10", "11", { fontWeight: "bold", fontSize: "13px" })}>{appreciation}</div>
+
+      {/* N.B. / Fait le / Le Principal */}
+      <div
+        {...cell("1 / 6", "12 / 14", {
+          fontSize: "10px",
+          textAlign: "left",
+          justifyContent: "flex-start",
+          alignItems: "flex-start",
+        })}
+      >
+        N.B.: Il n'est délivré qu'un seul exemplaire de ce bulletin. Cependant, l'élève
+        pourra se faire établir une copie certifiée conforme.
+      </div>
+      <div {...cell("6", "12", { fontWeight: "bold", borderRight:"none" })}>Fait le</div>
+      <div {...cell("7 / 10", "12")}>{dateEtablissement}</div>
+      <div {...cell("6 / 10", "13", { fontWeight: "bold", borderBottom:"none"  })}>Le Principal</div>
+
+      {/* Footer */}
+      <div {...cell("1 / 6", "14", { fontSize: "9px", color: "#555", justifyContent: "flex-start" })}>
+        {poweredBy}
+      </div>
+      <div {...cell("6 / 10", "14")} />
+    </div>
+  );
 }
 
-/** Note x Coef pour une matière. */
-function noteCoefMatiere(matiere) {
-  const coef = Number(matiere.coef) || 0;
-  return round2(moyenneMatiere(matiere) * coef);
+
+function DisciplineTable({ groups }) {
+  return (
+    <div className="body">
+      <div className="discipline">
+        <table className="notes-table">
+          <thead>
+            <tr>
+              <th className="col-disc">DISCIPLINES</th>
+              <th>
+                CC1
+                <br />
+                <span>50%</span>
+              </th>
+              <th>
+                CC2
+                <br />
+                <span>50%</span>
+              </th>
+              <th>
+                MOY.
+                <br />
+                <span>/20</span>
+              </th>
+              <th>COEF.</th>
+              <th>NOTE X COEF.</th>
+              <th>
+                APPRECIATION DES
+                <br />
+                COMPETENCES
+              </th>
+              <th>ENSEIGNANT</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((group, gIndex) => (
+              <React.Fragment key={gIndex}>
+                <tr className="group-row">
+                  <td colSpan={8}>{group.title}</td>
+                </tr>
+
+                {group.subjects.map((subj, sIndex) => (
+                  <tr key={sIndex}>
+                    <td className="col-disc">{subj.name}</td>
+                    <td>{subj.CC1}</td>
+                    <td>{subj.CC2}</td>
+                    <td>{subj.moyenne}</td>
+                    <td>{subj.coef}</td>
+                    <td>{subj.noteCoef}</td>
+                    <td style={{ whiteSpace: "pre-line" }}>
+                      {subj.appreciation}
+                    </td>
+                    <td>{subj.teacher}</td>
+                  </tr>
+                ))}
+
+                <tr className="total-row">
+                  <td colSpan={4} className="total-label">
+                    TOTAL
+                  </td>
+                  <td>{group.coefTotal}</td>
+                  <td>{group.noteTotal}</td>
+                  <td colSpan={2} className="moy-cell">
+                    MOY&nbsp;&nbsp;&nbsp;{group.moyenne}&nbsp;&nbsp;/20
+                  </td>
+                </tr>
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
-/** Totaux (coef total, somme note x coef, moyenne du groupe) pour un groupe de matières. */
-function statsGroupe(matieres = []) {
-  const totalCoef = matieres.reduce((sum, m) => sum + (Number(m.coef) || 0), 0);
-  const totalNoteCoef = matieres.reduce((sum, m) => sum + noteCoefMatiere(m), 0);
-  const moyenne = totalCoef > 0 ? round2(totalNoteCoef / totalCoef) : 0;
-  return { totalCoef, totalNoteCoef, moyenne };
-}
 
-/** Totaux généraux (tous groupes confondus). */
-function statsGenerales(groupes = []) {
-  return groupes.reduce(
-    (acc, g) => {
-      const { totalCoef, totalNoteCoef } = statsGroupe(g.matieres);
-      return {
-        totalCoef: acc.totalCoef + totalCoef,
-        totalNoteCoef: acc.totalNoteCoef + totalNoteCoef,
-      };
+export default function BulletinComponent() {
+  const groupsData = [
+    {
+      title: "GROUPE A : MATIERES LITTERAIRES",
+      coefTotal: "13,00",
+      noteTotal: "97,00",
+      moyenne: "7,46",
+      subjects: [
+        {
+          name: "Langue Francaise",
+          CC1: "5,00",
+          CC2: "10,00",
+          moyenne: "7,50",
+          coef: "1,00",
+          noteCoef: "7,50",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. ABANDA",
+        },
+        {
+          name: "Anglais",
+          CC1: "6,00",
+          CC2: "0,00",
+          moyenne: "3,00",
+          coef: "2,00",
+          noteCoef: "6,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M SAHA",
+        },
+        {
+          name: "Education à la citoyenneté",
+          CC1: "14,00",
+          CC2: "0,00",
+          moyenne: "7,00",
+          coef: "2,00",
+          noteCoef: "14,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. Tjol",
+        },
+        {
+          name: "Litterature",
+          CC1: "3,00",
+          CC2: "2,00",
+          moyenne: "2,50",
+          coef: "2,00",
+          noteCoef: "5,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. ABANDA",
+        },
+        {
+          name: "Géographie",
+          CC1: "12,00",
+          CC2: "12,00",
+          moyenne: "12,00",
+          coef: "2,00",
+          noteCoef: "24,00",
+          appreciation: "En cours d'acquisition (ECA)",
+          teacher: "Mme TJOL",
+        },
+        {
+          name: "Histoire",
+          CC1: "8,00",
+          CC2: "9,50",
+          moyenne: "8,75",
+          coef: "2,00",
+          noteCoef: "17,50",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. NGOM UM",
+        },
+        {
+          name: "Philosophie",
+          CC1: "12,00",
+          CC2: "11,00",
+          moyenne: "11,50",
+          coef: "2,00",
+          noteCoef: "23,00",
+          appreciation: "En cours d'acquisition (ECA)",
+          teacher: "Mme MOLLE",
+        },
+      ],
     },
-    { totalCoef: 0, totalNoteCoef: 0 }
-  );
-}
+    {
+      title: "GROUPE B : MATIERES SCIENTIFIQUES",
+      coefTotal: "17,00",
+      noteTotal: "39,25",
+      moyenne: "2,31",
+      subjects: [
+        {
+          name: "Mathématique",
+          CC1: "1,25",
+          CC2: "0,00",
+          moyenne: "0,63",
+          coef: "6,00",
+          noteCoef: "3,75",
+          appreciation: "Non acquis (NA)",
+          teacher: "M YOSSA",
+        },
+        {
+          name: "Informatique",
+          CC1: "7,00",
+          CC2: "10,00",
+          moyenne: "8,50",
+          coef: "3,00",
+          noteCoef: "25,50",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. Noumbissi",
+        },
+        {
+          name: "SVTEEHB",
+          CC1: "0,00",
+          CC2: "0,00",
+          moyenne: "0,00",
+          coef: "2,00",
+          noteCoef: "0,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M . Dogmo",
+        },
+        {
+          name: "Physique",
+          CC1: "4,00",
+          CC2: "0,00",
+          moyenne: "2,00",
+          coef: "4,00",
+          noteCoef: "8,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. dzuya",
+        },
+        {
+          name: "Chimie",
+          CC1: "2,00",
+          CC2: "0,00",
+          moyenne: "1,00",
+          coef: "2,00",
+          noteCoef: "2,00",
+          appreciation: "Non acquis (NA)",
+          teacher: "M. TEWELE",
+        },
+      ],
+    },
+    {
+      title: "GROUPE C : MATIERES PRATIQUES",
+      coefTotal: "2,00",
+      noteTotal: "26,00",
+      moyenne: "13,00",
+      subjects: [
+        {
+          name: "EPS",
+          CC1: "12,00",
+          CC2: "14,00",
+          moyenne: "13,00",
+          coef: "2,00",
+          noteCoef: "26,00",
+          appreciation: "En cours d'acquisition\n(ECA)",
+          teacher: "M TCHOUAMO",
+        },
+      ],
+    },
+  ];
 
-// ---------------------------------------------------------------------------
-// Sous-composants
-// ---------------------------------------------------------------------------
-
-function BulletinHeader({ etablissement, trimestre, anneeScolaire }) {
-  const e = etablissement || {};
   return (
-    <div className="bulletin-header">
-      <div className="bulletin-header-col">
-        <p className="bh-title">REPUBLIQUE DU CAMEROUN</p>
-        <p className="bh-devise">{e.deviseFr || "Paix - Travail - Patrie"}</p>
-        <p className="bh-ministere">
-          {e.ministereFr || "MINISTERE DES ENSEIGNEMENTS SECONDAIRES"}
-        </p>
-        <p className="bh-etab">{e.nomFr || e.nom}</p>
-        <p className="bh-contact">{e.bpFr}</p>
-        <p className="bh-contact">{e.email}</p>
+    <div className="bulletin">
+      <div className="header">
+        <div className="top">
+          <div className="first">
+            <p>
+              <strong>REPUBLIQUE DU CAMEROUN</strong>
+            </p>
+            <p>Paix - Travail - Patrie</p>
+            <p>
+              <strong>MINISTERE DES ENSEIGNEMENTS SECONDAIRES</strong>
+            </p>
+            <p>
+              <strong>MD BILINGUAL COLLEGE</strong>
+            </p>
+            <p>B.P. : 4808 Yaoundé 5 Tél : 677 25 15 68/691 72 24 98</p>
+            <p>E-mail md_bilingualcollege@yahoo.com</p>
+            <p>Quartier Eleveur Carrefour Balla</p>
+          </div>
+
+          <div className="second">
+            <img
+              src="/logo.png"
+              alt="MD Bilingual College Logo"
+              className="logo"
+            />
+          </div>
+
+          <div className="third">
+            <p>
+              <strong>REPUBLIC OF CAMEROON</strong>
+            </p>
+            <p>Peace - Work - Fatherland</p>
+            <p>
+              <strong>MINISTRY OF SECONDARY EDUCATION</strong>
+            </p>
+            <p>
+              <strong>MD BILINGUAL COLLEGE</strong>
+            </p>
+            <p>P.O. Box : 4808 Yaoundé 5 Phone : 677 25 15 68/691 72 24 98</p>
+            <p>E-mail md_bilingualcollege@yahoo.com</p>
+            <p>Quartier Eleveur Carrefour Balla</p>
+          </div>
+        </div>
+
+        <div className="title-block">
+          <h2>BULLETIN DE NOTES</h2>
+          <h3>TRIMESTRE N° I</h3>
+          <p style={{ fontSize: "9px" }}>
+            ANNEE SCOLAIRE : <strong>2025/2026</strong>
+          </p>
+        </div>
+
+        <div className="student-info">
+          <div className="info-left">
+            <p>
+              <strong>Noms et Prénoms :</strong> NOUSSI TANKOU DARYL YANNICK
+            </p>
+            <p>
+              <strong>Date et lieu de naissance :</strong>
+            </p>
+            <p>
+              <strong>Effectif :</strong> 3
+            </p>
+            <p>
+              <strong>Classe :</strong> 1Ere &nbsp;&nbsp;{" "}
+              <strong>Section :</strong> C
+            </p>
+          </div>
+
+          <div className="info-right">
+            <p>
+              <strong>Adresse :</strong>
+            </p>
+            <p>
+              <strong>Matricule :</strong> F30264
+            </p>
+            <p>
+              <strong>Redoublant :</strong> &nbsp;&nbsp;&nbsp; Non
+            </p>
+          </div>
+
+          <div className="photo-box">Photo 4x4</div>
+        </div>
       </div>
 
-      <div className="bulletin-header-logo">
-        {e.logoUrl ? (
-          <img src={e.logoUrl} alt="Logo établissement" />
-        ) : (
-          <div className="bh-logo-placeholder" aria-hidden="true" />
-        )}
-      </div>
-
-      <div className="bulletin-header-col bulletin-header-col--right">
-        <p className="bh-title">REPUBLIC OF CAMEROON</p>
-        <p className="bh-devise">{e.deviseEn || "Peace - Work - Fatherland"}</p>
-        <p className="bh-ministere">
-          {e.ministereEn || "MINISTRY OF SECONDARY EDUCATION"}
-        </p>
-        <p className="bh-etab">{e.nomEn || e.nom}</p>
-        <p className="bh-contact">{e.bpEn}</p>
-        <p className="bh-contact">{e.email}</p>
-      </div>
-
-      <div className="bulletin-header-full">
-        <p className="bh-quartier">{e.quartier}</p>
-        <p className="bh-doc-title">BULLETIN DE NOTES</p>
-        <p className="bh-trimestre">{trimestre}</p>
-        <p className="bh-annee">ANNEE SCOLAIRE: {anneeScolaire}</p>
+      <div className="body">
+        <div className="discipline"></div>
+        <DisciplineTable groups={groupsData} />
+        <BulletinFooter
+          totalCoef="32,00"
+          totalNote="162,25"
+          classePerformance={{
+            moyenneClasse: "9,78",
+            moyennePremier: "12,56",
+            moyenneDernier: "10,04",
+          }}
+          travailEleve={{
+            moyenneCC1: "8,31",
+            moyenneCC2: "8,56",
+            moyenne2eTrimestre: "8,44",
+            rangTrimestriel: "4",
+            tableauHonneur: "Non",
+          }}
+          appreciation="Non acquis (NA)"
+          dateEtablissement="6/7/2026"
+        />
       </div>
     </div>
   );
 }
 
-function BulletinStudentInfo({ eleve }) {
-  const el = eleve || {};
-  return (
-    <div className="bulletin-student">
-      <div className="bs-row bs-row--photo">
-        <div className="bs-field bs-field--nom">
-          <span className="bs-label">Noms et Prénoms :</span>
-          <span className="bs-value bs-value--strong">{el.nom}</span>
-        </div>
-
-      </div>
-
-      <div className="bs-row">
-        <div className="bs-field">
-          <span className="bs-label">Date et lieu de naissance :</span>
-          <span className="bs-value">{el.dateLieuNaissance}</span>
-        </div>
-        <div className="bs-field">
-          <span className="bs-label">Adresse :</span>
-          <span className="bs-value">{el.adresse}</span>
-        </div>
-      </div>
-
-      <div className="bs-row">
-        <div className="bs-field">
-          <span className="bs-label">Effectif :</span>
-          <span className="bs-value">{el.effectif}</span>
-        </div>
-        <div className="bs-field">
-          <span className="bs-label">Matricule :</span>
-          <span className="bs-value">{el.matricule}</span>
-        </div>
-      </div>
-
-      <div className="bs-row">
-        <div className="bs-field">
-          <span className="bs-label">Classe :</span>
-          <span className="bs-value">
-            {el.classe} {el.section ? `Section: ${el.section}` : ""}
-          </span>
-        </div>
-        <div className="bs-field">
-          <span className="bs-label">Redoublant :</span>
-          <span className="bs-value">{el.redoublant ? "Oui" : "Non"}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DisciplineHeaderRow() {
-  return (
-    <div className="bulletin-row bulletin-row--head">
-      <div className="b-cell b-cell--head">DISCIPLINES</div>
-      <div className="b-cell b-cell--head">CCI 50%</div>
-      <div className="b-cell b-cell--head">CC2 50%</div>
-      <div className="b-cell b-cell--head">MOY /20</div>
-      <div className="b-cell b-cell--head">COEF.</div>
-      <div className="b-cell b-cell--head">NOTE X COEF.</div>
-      <div className="b-cell b-cell--head">APPRECIATION DES COMPETENCES</div>
-      <div className="b-cell b-cell--head">NOM ET SIGN ENSEIGNANT</div>
-    </div>
-  );
-}
-
-function GroupeMatieres({ groupe }) {
-  const { totalCoef, totalNoteCoef, moyenne } = statsGroupe(groupe.matieres);
-
-  return (
-    <>
-      <div className="bulletin-row bulletin-row--group">
-        <div className="b-cell b-cell--group">{groupe.titre}</div>
-      </div>
-
-      {groupe.matieres.map((matiere, idx) => (
-        <div className="bulletin-row" key={matiere.id || `${groupe.titre}-${idx}`}>
-          <div className="b-cell">{matiere.nom}</div>
-          <div className="b-cell b-cell--num">{matiere.cci ?? "-"}</div>
-          <div className="b-cell b-cell--num">{matiere.cc2 ?? "-"}</div>
-          <div className="b-cell b-cell--num">{moyenneMatiere(matiere)}</div>
-          <div className="b-cell b-cell--num">{matiere.coef}</div>
-          <div className="b-cell b-cell--num">{noteCoefMatiere(matiere)}</div>
-          <div className="b-cell">{matiere.appreciation}</div>
-          <div className="b-cell">{matiere.enseignant}</div>
-        </div>
-      ))}
-
-      <div className="bulletin-row bulletin-row--total">
-        <div className="b-cell b-cell--span2">TOTAL</div>
-        <div className="b-cell b-cell--num">{totalCoef}</div>
-        <div className="b-cell b-cell--num">{totalNoteCoef}</div>
-        <div className="b-cell b-cell--span2">
-          MOY <strong>{moyenne} /20</strong>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function DisciplineTable({ groupes }) {
-  const { totalCoef, totalNoteCoef } = statsGenerales(groupes);
-
-  return (
-    <div className="bulletin-grid">
-      <DisciplineHeaderRow />
-
-      {groupes.map((groupe) => (
-        <GroupeMatieres groupe={groupe} key={groupe.titre} />
-      ))}
-
-      <div className="bulletin-row bulletin-row--grand-total">
-        <div className="b-cell b-cell--span2">DISCIPLINE - TOTAL GENERAL</div>
-        <div className="b-cell b-cell--num">{totalCoef}</div>
-        <div className="b-cell b-cell--num">{totalNoteCoef}</div>
-        <div className="b-cell b-cell--span2"></div>
-      </div>
-    </div>
-  );
-}
-
-function BulletinFooterStats({ conduite = {}, performanceClasse = {}, travailEleve = {} }) {
-  return (
-    <div className="bulletin-footer-grid">
-      <div className="bf-cell bf-cell--head">Conduite &amp; Travail</div>
-      <div className="bf-cell bf-cell--head">PERFORMANCE DE LA CLASSE</div>
-      <div className="bf-cell bf-cell--head">TRAVAIL DE L'ELEVE</div>
-
-      <div className="bf-cell">
-        <span>Retard Just. (h)</span>
-        <strong>{conduite.retardJust ?? "-"}</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moy. Générale Classe</span>
-        <strong>{performanceClasse.moyGenerale ?? "-"} /20</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moyenne CC1</span>
-        <strong>{travailEleve.moyenneCC1 ?? "-"}</strong>
-      </div>
-
-      <div className="bf-cell">
-        <span>Retard Non Just. (h)</span>
-        <strong>{conduite.retardNonJust ?? "-"}</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moy. du Premier</span>
-        <strong>{performanceClasse.moyennePremier ?? "-"} /20</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moyenne CC2</span>
-        <strong>{travailEleve.moyenneCC2 ?? "-"}</strong>
-      </div>
-
-      <div className="bf-cell">
-        <span>Abs. Just. (h)</span>
-        <strong>{conduite.absJust ?? "-"}</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moy. du Dernier</span>
-        <strong>{performanceClasse.moyenneDernier ?? "-"} /20</strong>
-      </div>
-      <div className="bf-cell">
-        <span>Moyenne du Trimestre</span>
-        <strong>{travailEleve.moyenneTrimestre ?? "-"}</strong>
-      </div>
-
-      <div className="bf-cell">
-        <span>Abs. Non Just. (h)</span>
-        <strong>{conduite.absNonJust ?? "-"}</strong>
-      </div>
-      <div className="bf-cell bf-cell--empty" />
-      <div className="bf-cell">
-        <span>Rang Trimestriel</span>
-        <strong>{travailEleve.rangTrimestriel ?? "-"}</strong>
-      </div>
-
-      <div className="bf-cell">
-        <span>Avertissement conduite</span>
-        <strong>{conduite.avertissement ?? "-"}</strong>
-      </div>
-      <div className="bf-cell bf-cell--empty" />
-      <div className="bf-cell">
-        <span>Tableau d'honneur</span>
-        <strong>{travailEleve.tableauHonneur ? "Oui" : "Non"}</strong>
-      </div>
-
-      <div className="bf-cell">
-        <span>Blâme conduite</span>
-        <strong>{conduite.blame ?? "-"}</strong>
-      </div>
-      <div className="bf-cell bf-cell--empty" />
-      <div className="bf-cell bf-cell--empty" />
-
-      <div className="bf-cell">
-        <span>Exclusion (Jrs)</span>
-        <strong>{conduite.exclusion ?? "-"}</strong>
-      </div>
-      <div className="bf-cell bf-cell--empty" />
-      <div className="bf-cell bf-cell--empty" />
-    </div>
-  );
-}
-
-function BulletinSignatures({ appreciationGenerale, dateEdition }) {
-  return (
-    <div className="bulletin-signatures">
-      <div className="bsig-col">
-        <p className="bsig-label">VISA ET NOM(S) DU PARENT</p>
-        <div className="bsig-box" />
-      </div>
-
-      <div className="bsig-col">
-        <p className="bsig-label">APPRECIATION DU TRAVAIL ET OBSERVATIONS</p>
-        <p className="bsig-appreciation">{appreciationGenerale}</p>
-
-        <div className="bsig-footer-row">
-          <span>Fait le</span>
-          <strong>{dateEdition}</strong>
-        </div>
-        <p className="bsig-principal">Le Principal</p>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Composant principal
-// ---------------------------------------------------------------------------
-
-export default function BulletinComponent({ bulletin }) {
-  if (!bulletin) return null;
-
-  const {
-    etablissement,
-    trimestre,
-    anneeScolaire,
-    eleve,
-    groupes = [],
-    conduite,
-    performanceClasse,
-    travailEleve,
-    appreciationGenerale,
-    dateEdition,
-  } = bulletin;
-
-  return (
-    <div className="bulletin-page">
-      <BulletinHeader
-        etablissement={etablissement}
-        trimestre={trimestre}
-        anneeScolaire={anneeScolaire}
-      />
-
-      <BulletinStudentInfo eleve={eleve} />
-
-      <DisciplineTable groupes={groupes} />
-
-      <BulletinFooterStats
-        conduite={conduite}
-        performanceClasse={performanceClasse}
-        travailEleve={travailEleve}
-      />
-
-      <BulletinSignatures
-        appreciationGenerale={appreciationGenerale}
-        dateEdition={dateEdition}
-      />
-
-      <p className="bulletin-mention-legale">
-        N.B. : Il n'est délivré qu'un seul exemplaire de ce bulletin. Cependant,
-        l'élève pourra se faire établir une copie certifiée conforme.
-      </p>
-    </div>
-  );
-}

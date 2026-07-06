@@ -1,147 +1,9 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import { Text, EyeIcon, FileEdit } from "lucide-react";
-import BulletinComponent from "../components/BulletinComponent";
+import { Text, EyeIcon } from "lucide-react";
 import "./StudentPage.css";
-import { classroomApi, evaluationApi } from "../api/client";
-
-// Config des groupes de matières (à terme, à faire venir de l'API/BDD
-// plutôt que codée en dur ici).
-const GROUPES_MATIERES = [
-  {
-    titre: "GROUPE A : MATIERES LITTERAIRES",
-    matieres: [
-      "Langue Francaise",
-      "Anglais",
-      "Education à la citoyenneté",
-      "Litterature",
-      "Géographie",
-      "Histoire",
-      "Philosophie",
-    ],
-  },
-  {
-    titre: "GROUPE B : MATIERES SCIENTIFIQUES",
-    matieres: ["Mathématique", "Informatique", "SVTEEHB", "Physique", "Chimie"],
-  },
-  {
-    titre: "GROUPE C : MATIERES PRATIQUES",
-    matieres: ["EPS"],
-  },
-];
-
-// Coefficients "réalistes" par matière, utilisés uniquement par le
-// générateur de mock ci-dessous (cf. getMockStudentNotes).
-const COEFFICIENTS_MATIERES = {
-  "Langue Francaise": 2,
-  Anglais: 3,
-  "Education à la citoyenneté": 2,
-  Litterature: 2,
-  Géographie: 2,
-  Histoire: 2,
-  Philosophie: 2,
-  Mathématique: 5,
-  Informatique: 3,
-  SVTEEHB: 6,
-  Physique: 3,
-  Chimie: 3,
-  EPS: 2,
-};
-
-const APPRECIATIONS_POSSIBLES = [
-  "Non acquis (NA)",
-  "En cours d'acquisition (ECA)",
-  "Acquis (A)",
-  "Bien acquis (BA)",
-];
-
-const ENSEIGNANTS_MOCK = [
-  "Dr. ABANDA",
-  "M. SAHA",
-  "Mme TJOL",
-  "Mme MOLLE",
-  "M. NGOM",
-  "M. YOSSA",
-  "M. NOUMBISSI",
-  "Mme MEUPIA",
-  "M. DZUYA",
-  "M. TEWELE",
-  "M. TCHOUAMO",
-];
-
-const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-const pickRandom = (arr) => arr[randomInt(0, arr.length - 1)];
-
-/**
- * TEMPORAIRE : génère des notes fictives pour un élève tant que l'endpoint
- * réel (evaluationApi.getStudentNotes) n'est pas disponible côté backend.
- * Retourne exactement la forme attendue de la vraie API :
- * { [nomMatiere]: { cci, cc2, coef, appreciation, enseignant } }
- *
- * TODO: supprimer cette fonction et rebrancher `evaluationApi.getStudentNotes`
- * dès que l'endpoint sera prêt côté backend.
- */
-function getMockStudentNotes() {
-  const toutesLesMatieres = GROUPES_MATIERES.flatMap((g) => g.matieres);
-
-  return toutesLesMatieres.reduce((notes, nom) => {
-    notes[nom] = {
-      cci: randomInt(4, 18),
-      cc2: randomInt(4, 18),
-      coef: COEFFICIENTS_MATIERES[nom] ?? 2,
-      appreciation: pickRandom(APPRECIATIONS_POSSIBLES),
-      enseignant: pickRandom(ENSEIGNANTS_MOCK),
-    };
-    return notes;
-  }, {});
-}
-
-/**
- * Construit l'objet `bulletin` attendu par <BulletinComponent /> à partir
- * d'un élève et de ses notes brutes renvoyées par l'API.
- *
- * `notesParMatiere` : { [nomMatiere]: { cci, cc2, coef, appreciation, enseignant } }
- */
-function buildBulletinData({ student, notesParMatiere = {}, evaluation, classroomLabel }) {
-  const groupes = GROUPES_MATIERES.map((groupe) => ({
-    titre: groupe.titre,
-    matieres: groupe.matieres.map((nom) => ({
-      nom,
-      ...(notesParMatiere[nom] || {}),
-    })),
-  }));
-
-  return {
-    etablissement: {
-      nomFr: "MD BILINGUAL COLLEGE",
-      nomEn: "MD BILINGUAL COLLEGE",
-      ministereFr: "MINISTERE DES ENSEIGNEMENTS SECONDAIRES",
-      ministereEn: "MINISTRY OF SECONDARY EDUCATION",
-      bpFr: "B.P. : 4808 Yaoundé 5  Tél : 677 25 15 68/691 72 24 98",
-      bpEn: "P.O. Box : 4808 Yaoundé 5 Phone : 677 25 15 68/691 72 24 98",
-      email: "E-mail md_bilingualcollege@yahoo.com",
-      quartier: "Quartier Eleveur Carrefour Balla",
-    },
-    trimestre: evaluation?.name?.toUpperCase() || "",
-    anneeScolaire: evaluation?.anneeScolaire || "",
-    eleve: {
-      nom: `${student.lastname?.toUpperCase() || ""} ${student.firstname?.toUpperCase() || ""}`.trim(),
-      dateLieuNaissance: student.dateLieuNaissance,
-      adresse: student.adresse,
-      matricule: student.matricule,
-      classe: classroomLabel,
-      section: student.section,
-      effectif: student.effectifClasse,
-      redoublant: student.redoublant,
-    },
-    groupes,
-    conduite: student.conduite || {},
-    performanceClasse: student.performanceClasse || {},
-    travailEleve: student.travailEleve || {},
-    appreciationGenerale: student.appreciationGenerale || "",
-    dateEdition: new Date().toLocaleDateString("fr-FR"),
-  };
-}
+import { classroomApi, evaluationApi, noteApi } from "../api/client";
+import BulletinComponent from "../components/BulletinComponent";
 
 export default function BulletinPage() {
   const [errors, setErrors] = useState([]);
@@ -152,13 +14,10 @@ export default function BulletinPage() {
   const [evaluations, setEvaluations] = useState([]);
   const [evaluationId, setEvaluationId] = useState(0);
 
+  const [view, setView] = useState(false);
+
   // Élèves de la classe sélectionnée
   const [students, setStudents] = useState([]);
-
-  // Élève actuellement affiché dans l'aperçu du bulletin
-  const [selectedStudent, setSelectedStudent] = useState(null);
-  const [bulletinData, setBulletinData] = useState(null);
-  const [view, setView] = useState(false);
 
   const getClassrooms = async () => {
     try {
@@ -192,46 +51,20 @@ export default function BulletinPage() {
     }
   };
 
+  const getStudentNotes = async (evaluationId, studentId) => {
+    try {
+      const response = await noteApi.getNotes(evaluationId, studentId);
+      const data = response.data.data;
+      alert(data[0].studentName);
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
   useEffect(() => {
     getClassrooms();
     getEvaluations();
   }, []);
-
-  // Prépare les données pour <BulletinComponent /> à partir de l'élève
-  // sélectionné.
-  //
-  // ⚠️ L'endpoint `evaluationApi.getStudentNotes` n'est pas encore prêt
-  // côté backend : on utilise donc `getMockStudentNotes()` en attendant.
-  // Une fois l'API disponible, il suffira de remplacer l'appel mock par :
-  //
-  //   const response = await evaluationApi.getStudentNotes(student.id, evaluationId);
-  //   const notesParMatiere = response.data;
-  //
-  const handleViewBulletin = async (student) => {
-    try {
-      // TODO: remplacer par l'appel réel dès que l'API des notes est prête.
-      const notesParMatiere = getMockStudentNotes();
-
-      const evaluation = evaluations.find((e) => e.id === Number(evaluationId));
-      const classroomLabel = classrooms.find(
-        (c) => c.id === Number(classroom)
-      )?.name?.toUpperCase();
-
-      const data = buildBulletinData({
-        student,
-        notesParMatiere,
-        evaluation,
-        classroomLabel,
-      });
-
-      setSelectedStudent(student);
-      setBulletinData(data);
-      setView(true);
-    } catch (error) {
-      setErrors((err) => [...err, error.message]);
-      console.log(error.message);
-    }
-  };
 
   return (
     <div className="subject-page">
@@ -240,19 +73,25 @@ export default function BulletinPage() {
           <h1 className="page-title">Gestion des bulletins</h1>
         </div>
       </header>
-
       <main
         style={{
           display: "flex",
           gap: "10px",
           flexDirection: "column",
+          marginBottom:"30px"
         }}
       >
         <div className="card" style={{ flex: "1" }}>
           <div className="card-header">
             <p>Genération des bulletins</p>
-            <div>
-              <button className="btn primary">Genérer</button>
+
+             <div className=" no-print">
+              <button
+                className="btn primary no-print"
+                onClick={() => window.print()}
+              >
+                Imprimer
+              </button>
             </div>
           </div>
 
@@ -301,7 +140,6 @@ export default function BulletinPage() {
                   <tr>
                     <th>Nom</th>
                     <th>Voir</th>
-                    <th>Modifier</th>
                   </tr>
                 </thead>
 
@@ -317,11 +155,11 @@ export default function BulletinPage() {
                         <EyeIcon
                           size={16}
                           style={{ cursor: "pointer" }}
-                          onClick={() => handleViewBulletin(student)}
+                          onClick={() => {
+                            setView(true);
+                            getStudentNotes(evaluationId, student.id);
+                          }}
                         />
-                      </td>
-                      <td>
-                        <FileEdit size={16} style={{ cursor: "pointer" }} />
                       </td>
                     </tr>
                   ))}
@@ -330,25 +168,15 @@ export default function BulletinPage() {
             </div>
           )}
         </div>
-<<<<<<< Updated upstream
-
-        {view && bulletinData && (
-          <div className="card" style={{ flex: "1" }}>
-            <div className="card-header">
-              <p>Aperçu du bulletin</p>
-              <div>
-                <button className="btn primary" onClick={() => window.print()}>
-                  Imprimer
-                </button>
-              </div>
-            </div>
-
-            <BulletinComponent bulletin={bulletinData} />
-          </div>
-        )}
-=======
->>>>>>> Stashed changes
       </main>
+     
+      {view && (
+        <div className="print-area" style={{boxShadow:"0px 0px 5px rgba(0, 0, 0, 0.15)", width:"210mm"}}>
+          <div >
+            <BulletinComponent />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
