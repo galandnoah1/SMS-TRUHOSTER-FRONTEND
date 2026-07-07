@@ -405,6 +405,7 @@ export default function NotePage() {
                       <th>Matieres</th>
                       <th>Classe</th>
                       <th>Note</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
 
@@ -422,6 +423,13 @@ export default function NotePage() {
                         </td>
                         <td>{note.classroom}</td>
                         <td>{note.value_}</td>
+                        <td>
+                          <button className="btn"
+                            onClick={()=> {}}
+                          >
+                            Modifier
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

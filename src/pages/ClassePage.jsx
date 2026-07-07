@@ -103,6 +103,16 @@ export default function ClassePage() {
     }
   };
 
+
+  const deleteClassroom = async (id) =>{
+    try {
+      await classroomApi.deleteClassroom(id)
+    } catch (error) {
+       console.log(error.message);
+    }
+    fetchClassrooms()
+  }
+
   useEffect(() => {
     fetchClassrooms();
     fetchLevels();
@@ -193,7 +203,7 @@ export default function ClassePage() {
                           style={{
                             cursor: "pointer",
                           }}
-                          onClick={() => setConfirm(classe.id)}
+                          onClick={() => deleteClassroom(classe.id)}
                         />
                       </td>
                     </tr>

@@ -274,7 +274,7 @@ export default function SubjectPage() {
             style={{ paddingBottom: 0 }}
           >
 
-            {/* <div className="toolbar">
+            <div className="toolbar">
 
               <select
                 className="toolbar-select"
@@ -309,7 +309,7 @@ export default function SubjectPage() {
               <button className="btn secondary">
                 Filtrer
               </button>
-            </div> */}
+            </div>
           </div>
 
           {

@@ -18,7 +18,8 @@ export const classroomApi = {
     getRepartitions: () => api.get("/api/v1/classrooms/repartitions"),
     postClassroom: (data) => api.post("/api/v1/classrooms", data),
     getClassrooms: () => api.get("/api/v1/classrooms"),
-    getStudents: (id) => api.get(`/api/v1/inscriptions/classrooms/${id}/students`)
+    getStudents: (id) => api.get(`/api/v1/inscriptions/classrooms/${id}/students`),
+    deleteClassroom: (id) => api.delete(`/api/v1/classrooms/${id}`)
 }
 
 export const studentApi = {
@@ -49,5 +50,6 @@ export const evaluationApi = {
 
 export const noteApi = {
     addNotes: (data) => api.post("/api/v1/notes/batch", data),
-    getNotes: (evaluationId, studentId) => api.get(`/api/v1/notes/evaluations/${evaluationId}/students/${studentId}`)
+    getNotes: (evaluationId, studentId) => api.get(`/api/v1/notes/evaluations/${evaluationId}/students/${studentId}`),
+    getStudentNote: (classroomId, evaluationId, subjectId) => api.get(`/api/v1/notes/classrooms/${classroomId}/evaluations/${evaluationId}/subjects/${subjectId}`)
 }

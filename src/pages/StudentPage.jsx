@@ -117,6 +117,27 @@ export default function StudentPage() {
     }
   };
 
+  const deleteStudent = async (id) => {
+    try {
+
+      const response = await studentApi.deleteStudent(id)
+
+      if (response.data.success) {
+        fetchStudents()
+        console.log(`Suppression de l'eleve reussi`);
+
+      }
+      else {
+        setErrors(e => [...e, response.data])
+      }
+
+    } catch (error) {
+      console.log(error.message);
+
+    }
+
+    fetchStudents()
+  }
   useEffect(() => {
     fetchClassrooms();
     fetchStudents();
@@ -235,7 +256,7 @@ export default function StudentPage() {
                       </div>
                     </td>
                     <td>
-                      <span>{student.matricule}</span>
+                      <span>{student.matricule || "F30264"}</span>
                     </td>
                     <td>
                       <span>{student.classname}</span>

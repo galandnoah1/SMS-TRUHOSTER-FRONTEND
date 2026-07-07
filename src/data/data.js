@@ -234,7 +234,7 @@ export const users = [
     },
     {
         id: crypto.randomUUID(),
-        nom: "Anala",
+        nom: "Mme Kamga",
         email: "secretaire01@sms-truhoster.cm",
         role: ROLES[1],
         password: "secretaire123",
@@ -318,46 +318,27 @@ export const notifications = [
 ]
 
 export const history = [
+
     {
         id: crypto.randomUUID(),
-        title: "Inscription de l'eleve Mbarga Steven, en classe de Tle C",
-        user: users[1],
-        time: getCurrentTime(),
-        date: new Date().toLocaleDateString()
-    },
-    {
-        id: crypto.randomUUID(),
-        title: "Impression de 30 bulletins en classe de 6e B",
-        user: users[1],
-        time: getCurrentTime(),
-        date: new Date().toLocaleDateString()
-    },
-    {
-        id: crypto.randomUUID(),
-        title: "Paiement de la tranche 1 par l'eleve Mbarga Steve en classe de Tle C",
+        title: "Bulletin de NOUSSI TANKOU généré avec succes - Classe de PC",
         user: users[1],
         time: getCurrentTime(),
         date: new Date().toLocaleDateString()
     },
        {
         id: crypto.randomUUID(),
-        title: "Inscription de l'eleve Mbarga Steven, en classe de Tle C",
+        title: "Bulletin de NOUSSI TANKOU imprimé avec succes - Classe de PC",
         user: users[1],
         time: getCurrentTime(),
         date: new Date().toLocaleDateString()
     },
     {
         id: crypto.randomUUID(),
-        title: "Impression de 30 bulletins en classe de 6e B",
+        title: "Impression de 1 bulletins en classe de PC",
         user: users[1],
         time: getCurrentTime(),
         date: new Date().toLocaleDateString()
     },
-    {
-        id: crypto.randomUUID(),
-        title: "Paiement de la tranche 1 par l'eleve Mbarga Steve en classe de Tle C",
-        user: users[1],
-        time: getCurrentTime(),
-        date: new Date().toLocaleDateString()
-    },
+
 ]

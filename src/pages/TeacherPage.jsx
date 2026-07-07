@@ -69,7 +69,6 @@ export default function TeacherPage() {
 
 
 
-
   const onClose = () => {
     setModal(false)
   }
@@ -101,9 +100,7 @@ export default function TeacherPage() {
         >
           <button
             className="btn primary"
-            onClick={() => {
-              setModal(true)
-            }}
+           
           >
             <UserPlus size={15} />
             <span>Ajouter un enseignant</span>
@@ -248,6 +245,7 @@ export default function TeacherPage() {
               Annuler
             </button>
             <button className="btn primary"
+            
             >
               {"Ajouter"}
             </button>
