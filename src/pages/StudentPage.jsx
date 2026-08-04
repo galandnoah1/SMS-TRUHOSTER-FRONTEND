@@ -266,7 +266,7 @@ export default function StudentPage() {
                     </td>
                     <td>
                       <div className="table-actions">
-               
+
                         <Trash
                           size={15}
                           color="red"
