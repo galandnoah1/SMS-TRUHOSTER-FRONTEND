@@ -1,6 +1,6 @@
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import {  PlusCircle, Text, Trash, UserPlus } from "lucide-react";
+import { PlusCircle, Text, Trash, UserPlus } from "lucide-react";
 import "./StudentPage.css"
 import Modal from "../components/Modal";
 import { classroomApi, teacherApi } from "../api/client";
@@ -11,8 +11,16 @@ export default function TeacherPage() {
 
   const [errors, setErrors] = useState([])
   const [modal, setModal] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const [teachers, setTeachers] = useState([])
+
+  const [form, setForm] = useState({
+    name: "",
+    contact: "",
+    subjectId: "",
+    classroomId: ""
+  })
 
 
   const getTeachers = async () => {
@@ -47,7 +55,7 @@ export default function TeacherPage() {
     }
   }
 
-    const getClassrooms = async () => {
+  const getClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
       const data = response.data
@@ -71,9 +79,45 @@ export default function TeacherPage() {
 
   const onClose = () => {
     setModal(false)
+    setForm({ name: "", contact: "", subjectId: "", classroomId: "" })
   }
 
+  const handleChange = (field) => (e) => {
+    setForm(f => ({ ...f, [field]: e.target.value }))
+  }
 
+  const addTeacher = async () => {
+
+    if (!form.name.trim() || !form.contact.trim() || !form.subjectId || !form.classroomId) {
+      setErrors(err => [...err, { message: "Veuillez remplir tous les champs" }])
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const payload = {
+        name: form.name,
+        contact: form.contact,
+        subjectId: form.subjectId,
+        classroomId: form.classroomId
+      }
+
+      const response = await teacherApi.addTeacher(payload)
+      const data = response.data
+
+      if (data.success) {
+        setTeachers(t => [...t, data.data])
+        onClose()
+      } else {
+        setErrors(err => [...err, data])
+      }
+    } catch (error) {
+      console.log(error.message);
+      setErrors(err => [...err, { message: error.message }])
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
 
   useEffect(() => {
@@ -100,7 +144,7 @@ export default function TeacherPage() {
         >
           <button
             className="btn primary"
-           
+            onClick={() => { setModal(true) }}
           >
             <UserPlus size={15} />
             <span>Ajouter un enseignant</span>
@@ -240,45 +284,46 @@ export default function TeacherPage() {
           <>
             <button
               className="btn secondary"
-              onClick={() => setModal(false)}
+              onClick={onClose}
             >
               Annuler
             </button>
             <button className="btn primary"
-            
+              onClick={addTeacher}
+              disabled={submitting}
             >
-              {"Ajouter"}
+              {submitting ? "Ajout..." : "Ajouter"}
             </button>
           </>
         }
       >
         {
           <>
-
             <div className="form-row">
               <div className="form-group">
                 <div className="form-label">Nom de l'enseignant</div>
                 <input type="text" className="form-control"
                   placeholder="Nom de l'enseignant"
-
+                  value={form.name}
+                  onChange={handleChange("name")}
                 />
               </div>
               <div className="form-group">
                 <div className="form-label">Numero de Telephone</div>
                 <input type="text" className="form-control"
                   placeholder="Numero de telephone de l'enseignant"
-
+                  value={form.contact}
+                  onChange={handleChange("contact")}
                 />
               </div>
             </div>
 
-
             <div className="form-row">
-
               <div className="form-group">
                 <div className="form-label">Selectionner la matiere</div>
                 <select type="text" className="form-control"
-
+                  value={form.subjectId}
+                  onChange={handleChange("subjectId")}
                 >
                   <option value="">Matiere</option>
                   {
@@ -290,8 +335,8 @@ export default function TeacherPage() {
               <div className="form-group">
                 <div className="form-label">Selectionner la classe</div>
                 <select type="text" className="form-control"
-
-
+                  value={form.classroomId}
+                  onChange={handleChange("classroomId")}
                 >
                   <option value="">Classe</option>
                   {
@@ -299,12 +344,9 @@ export default function TeacherPage() {
                   }
                 </select>
               </div>
-
             </div>
           </>
-
         }
-
       </Modal>
 
 
