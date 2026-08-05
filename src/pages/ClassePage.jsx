@@ -8,18 +8,14 @@ import { classroomApi } from "../api/client";
 export default function ClassePage() {
   const [section_, setSection] = useState("");
 
-  const [confirm, setConfirm] = useState("");
-
   const [modal, setModal] = useState(false);
 
   const [classForm, setClassForm] = useState({
-    name: "",
-    sectionId: 0,
-    levelId: 0,
-    studentCount: 0,
-    repartitionId: 0,
-    lv2_id: 0,
-    specialityId: 0,
+    sectionId: null,
+    levelId: null,
+    repartitionId: null,
+    lv2_id: null,
+    specialityId: null,
   });
 
   // From the server
@@ -88,6 +84,8 @@ export default function ClassePage() {
   const addClassroom = async () => {
     try {
       const response = await classroomApi.postClassroom(classForm);
+      console.log(classForm);
+      
 
       if (response.data.success) {
         fetchClassrooms();
@@ -345,18 +343,6 @@ export default function ClassePage() {
                   ))}
                 </select>
               </div>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Nom de la classe</label>
-              <input
-                className="form-control"
-                placeholder="Suivant le modele: Niveau [serie] [lv2] [repartition] "
-                value={classForm.name}
-                onChange={(e) =>
-                  setClassForm((f) => ({ ...f, name: e.target.value }))
-                }
-              />
             </div>
           </>
         </Modal>

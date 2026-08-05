@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
-import { Text, PlusCircleIcon, EyeIcon} from "lucide-react";
+import { Text, PlusCircleIcon, EyeIcon } from "lucide-react";
 import "./StudentPage.css";
-import { classroomApi, evaluationApi, noteApi } from "../api/client";
+import {
+  bulletinApi,
+  classroomApi,
+  evaluationApi,
+  noteApi,
+} from "../api/client";
 import { subjectApi } from "../api/client";
 
 export default function NotePage() {
   const [errors, setErrors] = useState([]);
 
   const [fillNotes, setFillNotes] = useState(true);
+  const [isMoyenne, setIsMoyenne] = useState(false);
+  const [displayNotes, setDisplayNotes] = useState(false);
 
   //Remplir les notes de plusieurs eveles en une matiere d'une evaluation precise
   const [noteForm, setNoteForm] = useState({
@@ -98,6 +105,8 @@ export default function NotePage() {
     }
   };
 
+
+
   //Filtre les eleves par classe
   const [classroom, setClassroom] = useState(0);
 
@@ -118,7 +127,7 @@ export default function NotePage() {
   const [evaluationId, setEvaluationId] = useState(0);
   const [subjectId, setSubjectId] = useState(0);
   const [classroomId, setClassroomId] = useState(0);
-  const [notes, setNotes] = useState([])
+  const [notes, setNotes] = useState([]);
   const getStudentNote = async (classroomId, evaluationId, subjectId) => {
     try {
       if (subjectId == 0) {
@@ -143,7 +152,7 @@ export default function NotePage() {
       );
 
       if (response.status >= 200) {
-        setNotes(response.data)
+        setNotes(response.data);
       } else {
         alert(`${response.data.error.toUpperCase()}`);
 
@@ -151,6 +160,20 @@ export default function NotePage() {
       }
     } catch (error) {
       console.log(error.message);
+    }
+  };
+
+  const calculateAverage = async (studentId, evaluationId) => {
+    try {
+      const response = await bulletinApi.calculateAverage(
+        studentId,
+        evaluationId,
+      );
+      const data = response.data;
+
+      alert(data);
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -168,13 +191,39 @@ export default function NotePage() {
         </div>
 
         <div className="btn-bloc" style={{ display: "flex", gap: "10px" }}>
-          <button className="btn primary" onClick={() => setFillNotes(true)}>
+          <button
+            className="btn primary"
+            onClick={() => {
+              setIsMoyenne(false);
+              setDisplayNotes(false);
+              setFillNotes(true);
+            }}
+          >
             <PlusCircleIcon size={18} />
             <span>Remplir les notes</span>
           </button>
-          <button className="btn primary" onClick={() => setFillNotes(false)}>
+
+          <button
+            className="btn primary"
+            onClick={() => {
+              setIsMoyenne(false);
+              setFillNotes(false);
+              setDisplayNotes(true);
+            }}
+          >
             <EyeIcon size={18} />
             <span>Afficher les notes</span>
+          </button>
+
+          <button
+            className="btn primary"
+            onClick={() => {
+              setFillNotes(false);
+              setDisplayNotes(false);
+              setIsMoyenne(true);
+            }}
+          >
+            <span>Moyenne</span>
           </button>
         </div>
       </header>
@@ -185,7 +234,7 @@ export default function NotePage() {
           gap: "10px",
         }}
       >
-        {fillNotes ? (
+        {fillNotes && (
           <div
             className="card"
             style={{
@@ -263,7 +312,10 @@ export default function NotePage() {
             </div>
 
             {students.length == 0 ? (
-              <EmptyState icon={Text} title="Veuillez choisir une classe, une matiere et une evaluation" />
+              <EmptyState
+                icon={Text}
+                title="Veuillez choisir une classe, une matiere et une evaluation"
+              />
             ) : (
               <div className="table-wrap">
                 <table className="table">
@@ -326,7 +378,103 @@ export default function NotePage() {
               </div>
             )}
           </div>
-        ) : (
+        )}
+
+        {isMoyenne && (
+          <div
+            className="card"
+            style={{
+              flex: "1",
+            }}
+          >
+            <div className="card-header">
+              <p>CALCUL DES MOYENNES</p>
+            </div>
+
+            <div className="card-body" style={{ paddingBottom: 0 }}>
+              <div className="toolbar">
+                <select
+                  className="toolbar-select"
+                  value={classroomId}
+                  onChange={(e) => {
+                    setClassroomId(e.target.value);
+                  }}
+                >
+                  <option value="0">Choisir une classe</option>
+                  {classrooms.map((classroom) => (
+                    <option value={classroom.id} key={classroom.id}>
+                      {classroom.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={evaluationId}
+                  onChange={(e) => setEvaluationId(e.target.value)}
+                >
+                  <option value="">Choisir une evaluation</option>
+                  {evaluations.map((evaluation) => (
+                    <option value={evaluation.id} key={evaluation.id}>
+                      {evaluation.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {students.length == 0 ? (
+              <EmptyState
+                icon={Text}
+                title="Choisir une classe et une evaluation"
+              />
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Evaluation</th>
+                      <th>Moyenne</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {students.map((student) => (
+                      <tr key={student.id}>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.lastname.toUpperCase() +
+                            " " +
+                            student.firstname.toUpperCase()}
+                        </td>
+
+                        <td style={{ fontWeight: "bold" }}>
+
+                        </td>
+
+                        <td>
+
+                        </td>
+                            
+                        <td>
+                          <button className="btn"
+                            onClick={()=>{
+                              calculateAverage(student.id, evaluationId)
+                            }}
+                          >
+                            Calculer</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {displayNotes && (
           <div
             className="card"
             style={{
@@ -339,7 +487,7 @@ export default function NotePage() {
               <button
                 className="btn primary"
                 onClick={() => {
-                 getStudentNote(classroomId, evaluationId, subjectId)
+                  getStudentNote(classroomId, evaluationId, subjectId);
                 }}
               >
                 Afficher
@@ -352,7 +500,7 @@ export default function NotePage() {
                   className="toolbar-select"
                   value={classroomId}
                   onChange={(e) => {
-                    setClassroomId(e.target.value)
+                    setClassroomId(e.target.value);
                   }}
                 >
                   <option value="0">Choisir une classe</option>
@@ -394,7 +542,10 @@ export default function NotePage() {
             </div>
 
             {notes.length == 0 ? (
-              <EmptyState icon={Text} title="Choisir une classe, une matiere et une evaluation" />
+              <EmptyState
+                icon={Text}
+                title="Choisir une classe, une matiere et une evaluation"
+              />
             ) : (
               <div className="table-wrap">
                 <table className="table">
@@ -415,18 +566,12 @@ export default function NotePage() {
                         <td style={{ fontWeight: "bold" }}>
                           {note.studentName.toUpperCase()}
                         </td>
-                        <td>
-                          {note.evaluation}
-                        </td>
-                        <td style={{ fontWeight: "bold" }}>
-                          {note.subject}
-                        </td>
+                        <td>{note.evaluation}</td>
+                        <td style={{ fontWeight: "bold" }}>{note.subject}</td>
                         <td>{note.classroom}</td>
                         <td>{note.value_}</td>
                         <td>
-                          <button className="btn"
-                            onClick={()=> {}}
-                          >
+                          <button className="btn" onClick={() => {}}>
                             Modifier
                           </button>
                         </td>

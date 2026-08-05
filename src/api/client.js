@@ -53,3 +53,7 @@ export const noteApi = {
     getNotes: (evaluationId, studentId) => api.get(`/api/v1/notes/evaluations/${evaluationId}/students/${studentId}`),
     getStudentNote: (classroomId, evaluationId, subjectId) => api.get(`/api/v1/notes/classrooms/${classroomId}/evaluations/${evaluationId}/subjects/${subjectId}`)
 }
+
+export const bulletinApi = {
+    calculateAverage: (studentId, evaluationId)=> api.post(`/api/v1/bulletins/average?studentId=${studentId}&evaluationId=${evaluationId}`)
+}
