@@ -15,6 +15,27 @@
     background-color: var(--card);
 }
 
+@media (max-width: 1000px)
+{
+    .sidebar
+    {
+        width: 200px;
+    }
+}
+
+@media (max-width: 500px)
+{
+    .sidebar
+    {
+        width: 72px;
+    }
+
+ .sidebar-item span
+    {
+        display: none;
+    }
+}
+
 
 .sidebar.collapsed
 {

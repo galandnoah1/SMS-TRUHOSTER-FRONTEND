@@ -112,3 +112,17 @@
     print-color-adjust: exact;
   }
 }
+
+@media (max-width:900px)
+{
+  .btn-bloc
+  {
+    flex-direction: column;
+  }
+
+  .sex-color
+  {
+    display: none !important;
+  }
+}
+
