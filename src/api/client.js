@@ -45,7 +45,8 @@ export const teacherApi = {
 }
 
 export const evaluationApi = {
-    getEvaluations: () => api.get("/api/v1/evaluations")
+    getEvaluations: () => api.get("/api/v1/evaluations"),
+    getName: (id) => api.get(`/api/v1/evaluations/${id}`)
 }
 
 export const noteApi = {
@@ -55,5 +56,7 @@ export const noteApi = {
 }
 
 export const bulletinApi = {
-    calculateAverage: (studentId, evaluationId)=> api.post(`/api/v1/bulletins/average?studentId=${studentId}&evaluationId=${evaluationId}`)
+    calculateAverage: (studentId, evaluationId)=> api.post(`/api/v1/bulletins/average?studentId=${studentId}&evaluationId=${evaluationId}`),
+    getAverage: (studentId, evaluationId) => api.get(`/api/v1/bulletins?studentId=${studentId}&evaluationId=${evaluationId}`),
+    setRank: (classroomId, evaluationId, studentId) => api.post(`/api/v1/bulletins/rank?classroomId=${classroomId}&evaluationId=${evaluationId}&studentId=${studentId}`),
 }

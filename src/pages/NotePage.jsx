@@ -16,6 +16,7 @@ export default function NotePage() {
   const [fillNotes, setFillNotes] = useState(true);
   const [isMoyenne, setIsMoyenne] = useState(false);
   const [displayNotes, setDisplayNotes] = useState(false);
+  const [isRang, setIsRang] = useState(false);
 
   //Remplir les notes de plusieurs eveles en une matiere d'une evaluation precise
   const [noteForm, setNoteForm] = useState({
@@ -79,7 +80,6 @@ export default function NotePage() {
 
   //retourne la liste des matieres
   const [subjects, setSubjects] = useState([]);
-  const [subject, setSubject] = useState("");
   const getSubjects = async () => {
     try {
       const response = await subjectApi.getSubjects();
@@ -163,19 +163,50 @@ export default function NotePage() {
     }
   };
 
-  const calculateAverage = async (studentId, evaluationId) => {
+  const calculateAverage = async (studentName, studentId, evaluationId) => {
     try {
+
+      if(evaluationId == 0 || evaluationId == null )
+      {
+        alert("Veuillez choisir une evaluation")
+        return
+      }
+
+
       const response = await bulletinApi.calculateAverage(
         studentId,
         evaluationId,
       );
       const data = response.data;
 
-      alert(data);
+      alert(`${studentName} ${data}`);
     } catch (error) {
       console.log(error);
     }
   };
+
+  const setRank = async(studentName,classroomId, evaluationId, studentId)=>{
+    try {
+
+        if(evaluationId == 0 || evaluationId == null)
+        {
+          alert("Veuillez choisir une evaluation")
+          return
+        }
+
+        const response = await bulletinApi.setRank(classroomId, evaluationId, studentId)
+
+        const data = response.data
+        const suffix = data == 1 ? "er" : "eme";
+        alert(`${studentName} : ${data}${suffix}`);
+      
+    } catch (error) {
+      console.log(error);
+      
+    }
+  }
+  
+
 
   useEffect(() => {
     getClassrooms();
@@ -208,6 +239,7 @@ export default function NotePage() {
             onClick={() => {
               setIsMoyenne(false);
               setFillNotes(false);
+              setIsRang(false)
               setDisplayNotes(true);
             }}
           >
@@ -220,10 +252,24 @@ export default function NotePage() {
             onClick={() => {
               setFillNotes(false);
               setDisplayNotes(false);
+              setIsRang(false)
               setIsMoyenne(true);
             }}
           >
             <span>Moyenne</span>
+          </button>
+
+          
+          <button
+            className="btn primary"
+            onClick={() => {
+              setFillNotes(false);
+              setDisplayNotes(false);
+              setIsMoyenne(false);
+              setIsRang(true)
+            }}
+          >
+            <span>Rang</span>
           </button>
         </div>
       </header>
@@ -395,9 +441,10 @@ export default function NotePage() {
               <div className="toolbar">
                 <select
                   className="toolbar-select"
-                  value={classroomId}
+                  value={classroom}
                   onChange={(e) => {
-                    setClassroomId(e.target.value);
+                    getStudents(e.target.value)
+                    setClassroom(e.target.value);
                   }}
                 >
                   <option value="0">Choisir une classe</option>
@@ -411,7 +458,9 @@ export default function NotePage() {
                 <select
                   className="toolbar-select"
                   value={evaluationId}
-                  onChange={(e) => setEvaluationId(e.target.value)}
+                  onChange={(e) => {
+                    setEvaluationId(e.target.value);
+                  }}
                 >
                   <option value="">Choisir une evaluation</option>
                   {evaluations.map((evaluation) => (
@@ -434,8 +483,6 @@ export default function NotePage() {
                   <thead>
                     <tr>
                       <th>Nom</th>
-                      <th>Evaluation</th>
-                      <th>Moyenne</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -448,19 +495,11 @@ export default function NotePage() {
                             " " +
                             student.firstname.toUpperCase()}
                         </td>
-
-                        <td style={{ fontWeight: "bold" }}>
-
-                        </td>
-
-                        <td>
-
-                        </td>
                             
                         <td>
                           <button className="btn"
                             onClick={()=>{
-                              calculateAverage(student.id, evaluationId)
+                              calculateAverage(student.lastname.toUpperCase(), student.id, evaluationId)
                             }}
                           >
                             Calculer</button>
@@ -574,6 +613,94 @@ export default function NotePage() {
                           <button className="btn" onClick={() => {}}>
                             Modifier
                           </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {isRang && (
+          <div
+            className="card"
+            style={{
+              flex: "1",
+            }}
+          >
+            <div className="card-header">
+              <p>CLASSEMENT PAR ORDRE DE MERITE</p>
+            </div>
+
+            <div className="card-body" style={{ paddingBottom: 0 }}>
+              <div className="toolbar">
+                <select
+                  className="toolbar-select"
+                  value={classroom}
+                  onChange={(e) => {
+                    getStudents(e.target.value)
+                    setClassroom(e.target.value);
+                  }}
+                >
+                  <option value="0">Choisir une classe</option>
+                  {classrooms.map((classroom) => (
+                    <option value={classroom.id} key={classroom.id}>
+                      {classroom.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="toolbar-select"
+                  value={evaluationId}
+                  onChange={(e) => {
+                    setEvaluationId(e.target.value);
+                  }}
+                >
+                  <option value="">Choisir une evaluation</option>
+                  {evaluations.map((evaluation) => (
+                    <option value={evaluation.id} key={evaluation.id}>
+                      {evaluation.name.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {students.length == 0 ? (
+              <EmptyState
+                icon={Text}
+                title="Choisir une classe et une evaluation"
+              />
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {students.map((student) => (
+                      <tr key={student.id}>
+                        <td style={{ fontWeight: "bold" }}>
+                          {student.lastname.toUpperCase() +
+                            " " +
+                            student.firstname.toUpperCase()}
+                        </td>
+                            
+                        <td>
+                          <button className="btn" 
+                            onClick={()=>{
+                              
+                              setRank(student.lastname.toUpperCase(),classroom, evaluationId, student.id)
+                            }}
+                          >
+                            Definir les rangs</button>
                         </td>
                       </tr>
                     ))}
