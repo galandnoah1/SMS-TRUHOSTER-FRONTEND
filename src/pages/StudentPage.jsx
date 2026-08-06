@@ -214,6 +214,7 @@ export default function StudentPage() {
                         }}
                       >
                         <div
+                        className="sex-color"
                           style={{
                             width: 32,
                             height: 32,
