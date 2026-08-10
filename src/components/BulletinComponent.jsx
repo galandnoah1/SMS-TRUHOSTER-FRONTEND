@@ -1,15 +1,17 @@
 import "./BulletinComponent.css";
 
 import React from "react";
+import 
 
 
 function BulletinFooter({
   totalCoef,
   totalNote,
-  classePerformance = {},
-  travailEleve = {},
-  appreciation,
-  dateEtablissement,
+  overloadAverage,
+ firstAverage,
+ lastAverage,
+ average,
+  rank,
   poweredBy = "Powered by Truhoster SARL",
 }) {
   const conduiteLabels = [
@@ -89,38 +91,38 @@ function BulletinFooter({
 
       {/* Performance de la classe : rows 3-5, puis case vide fusionnée rows 6-9 */}
       <div {...cell("6", "3", { justifyContent: "flex-start" })}>Moy Géné. Classe</div>
-      <div {...cell("7", "3", { fontWeight: "bold" })}>{classePerformance.moyenneClasse} /20</div>
+      <div {...cell("7", "3", { fontWeight: "bold" })}>{overloadAverage} /20</div>
 
       <div {...cell("6", "4", { justifyContent: "flex-start" })}>Moy.  Du Premier.</div>
-      <div {...cell("7", "4", { fontWeight: "bold" })}>{classePerformance.moyennePremier} /20</div>
+      <div {...cell("7", "4", { fontWeight: "bold" })}>{firstAverage} /20</div>
 
       <div {...cell("6", "5", { justifyContent: "flex-start" })}>Moy. du Dernier</div>
-      <div {...cell("7", "5", { fontWeight: "bold" })}>{classePerformance.moyenneDernier} /20</div>
+      <div {...cell("7", "5", { fontWeight: "bold" })}>{lastAverage} /20</div>
 
       <div {...cell("6 / 8", "6 / 10", { border: "none" })} />
 
       {/* Travail de l'élève */}
       <div {...cell("8", "3 / 6")}>Moyenne CC1</div>
-      <div {...cell("9", "3 / 6", { fontWeight: "bold" })}>{travailEleve.moyenneCC1}</div>
+      <div {...cell("9", "3 / 6", { fontWeight: "bold" })}>{average}</div>
 
       <div {...cell("8", "6", {borderLeft: "1px solid #000"})}>Moyenne CC2</div>
-      <div {...cell("9", "6", { fontWeight: "bold",  })}>{travailEleve.moyenneCC2}</div>
+      <div {...cell("9", "6", { fontWeight: "bold",  })}>{average}</div>
 
       <div {...cell("8", "7", {borderLeft: "1px solid #000"})}>Moyenne 1er Trimestre</div>
-      <div {...cell("9", "7", { fontWeight: "bold" })}>{travailEleve.moyenne2eTrimestre}</div>
+      <div {...cell("9", "7", { fontWeight: "bold" })}>{average}</div>
 
       <div {...cell("8", "8", {borderLeft: "1px solid #000"})}>Rang trimestriel</div>
-      <div {...cell("9", "8", { fontWeight: "bold", fontSize: "10px" })}>{travailEleve.rangTrimestriel}</div>
+      <div {...cell("9", "8", { fontWeight: "bold", fontSize: "10px" })}>{rank}</div>
 
       <div {...cell("8", "9", {borderLeft: "1px solid #000", borderBottom:"none"})}>Tableau d'honneur</div>
-      <div {...cell("9", "9", { fontWeight: "bold", borderBottom:"none" })}>{travailEleve.tableauHonneur}</div>
+      <div {...cell("9", "9", { fontWeight: "bold", borderBottom:"none" })}>{rank >= 12 ? "OUI": "NON"}</div>
 
       {/* Visa parent / Appréciation */}
       <div {...cell("1 / 6", "10", { fontWeight: "bold" })}>VISA ET NOM(S) DU PARENT</div>
       <div {...cell("6 / 10", "10", { fontWeight: "bold", borderTop: "1px solid #000" })}>APPRECIATION DU TRAVAIL ET OBSERVATIONS</div>
 
       <div {...cell("1 / 6", "11", { minHeight: 45 })} />
-      <div {...cell("6 / 10", "11", { fontWeight: "bold", fontSize: "13px" })}>{appreciation}</div>
+      <div {...cell("6 / 10", "11", { fontWeight: "bold", fontSize: "13px" })}>{"EN DEBUT D'ACQUISITION"}</div>
 
       {/* N.B. / Fait le / Le Principal */}
       <div
@@ -135,7 +137,7 @@ function BulletinFooter({
         pourra se faire établir une copie certifiée conforme.
       </div>
       <div {...cell("6", "12", { fontWeight: "bold", borderRight:"none" })}>Fait le</div>
-      <div {...cell("7 / 10", "12")}>{dateEtablissement}</div>
+      <div {...cell("7 / 10", "12")}>{new Date().toLocaleDateString()}</div>
       <div {...cell("6 / 10", "13", { fontWeight: "bold", borderBottom:"none"  })}>Le Principal</div>
 
       {/* Footer */}
@@ -148,7 +150,7 @@ function BulletinFooter({
 }
 
 
-function DisciplineTable({ groups }) {
+function DisciplineTable( {evaluation, totalCoef, totalNote, average, noteLines }) {
   return (
     <div className="body">
       <div className="discipline">
@@ -157,12 +159,12 @@ function DisciplineTable({ groups }) {
             <tr>
               <th className="col-disc">DISCIPLINES</th>
               <th>
-                CC1
+                {evaluation}
                 <br />
                 <span>50%</span>
               </th>
               <th>
-                CC2
+                {evaluation}
                 <br />
                 <span>50%</span>
               </th>
@@ -182,24 +184,20 @@ function DisciplineTable({ groups }) {
             </tr>
           </thead>
           <tbody>
-            {groups.map((group, gIndex) => (
-              <React.Fragment key={gIndex}>
-                <tr className="group-row">
-                  <td colSpan={8}>{group.title}</td>
-                </tr>
+         
 
-                {group.subjects.map((subj, sIndex) => (
-                  <tr key={sIndex}>
-                    <td className="col-disc">{subj.name}</td>
-                    <td>{subj.CC1}</td>
-                    <td>{subj.CC2}</td>
-                    <td>{subj.moyenne}</td>
-                    <td>{subj.coef}</td>
-                    <td>{subj.noteCoef}</td>
+                {noteLines.map((line, index) => (
+                  <tr key={index}>
+                    <td className="col-disc">{line.subject}</td>
+                    <td>{line.note1}</td>
+                    <td>{line.note2}</td>
+                    <td>{line.moyenne}</td>
+                    <td>{line.coefficient}</td>
+                    <td>{line.notecoefficie}</td>
                     <td style={{ whiteSpace: "pre-line" }}>
-                      {subj.appreciation}
+                      {line.appreciation}
                     </td>
-                    <td>{subj.teacher}</td>
+                    <td>{line.teacher}</td>
                   </tr>
                 ))}
 
@@ -207,14 +205,14 @@ function DisciplineTable({ groups }) {
                   <td colSpan={4} className="total-label">
                     TOTAL
                   </td>
-                  <td>{group.coefTotal}</td>
-                  <td>{group.noteTotal}</td>
+                  <td>{totalCoef}</td>
+                  <td>{totalNote}</td>
                   <td colSpan={2} className="moy-cell">
-                    MOY&nbsp;&nbsp;&nbsp;{group.moyenne}&nbsp;&nbsp;/20
+                    MOY&nbsp;&nbsp;&nbsp;{average}&nbsp;&nbsp;/20
                   </td>
                 </tr>
-              </React.Fragment>
-            ))}
+              
+           
           </tbody>
         </table>
       </div>
@@ -223,163 +221,7 @@ function DisciplineTable({ groups }) {
 }
 
 
-export default function BulletinComponent() {
-  const groupsData = [
-    {
-      title: "GROUPE A : MATIERES LITTERAIRES",
-      coefTotal: "13,00",
-      noteTotal: "97,00",
-      moyenne: "7,46",
-      subjects: [
-        {
-          name: "Langue Francaise",
-          CC1: "5,00",
-          CC2: "10,00",
-          moyenne: "7,50",
-          coef: "1,00",
-          noteCoef: "7,50",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. ABANDA",
-        },
-        {
-          name: "Anglais",
-          CC1: "6,00",
-          CC2: "0,00",
-          moyenne: "3,00",
-          coef: "2,00",
-          noteCoef: "6,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M SAHA",
-        },
-        {
-          name: "Education à la citoyenneté",
-          CC1: "14,00",
-          CC2: "0,00",
-          moyenne: "7,00",
-          coef: "2,00",
-          noteCoef: "14,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. Tjol",
-        },
-        {
-          name: "Litterature",
-          CC1: "3,00",
-          CC2: "2,00",
-          moyenne: "2,50",
-          coef: "2,00",
-          noteCoef: "5,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. ABANDA",
-        },
-        {
-          name: "Géographie",
-          CC1: "12,00",
-          CC2: "12,00",
-          moyenne: "12,00",
-          coef: "2,00",
-          noteCoef: "24,00",
-          appreciation: "En cours d'acquisition (ECA)",
-          teacher: "Mme TJOL",
-        },
-        {
-          name: "Histoire",
-          CC1: "8,00",
-          CC2: "9,50",
-          moyenne: "8,75",
-          coef: "2,00",
-          noteCoef: "17,50",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. NGOM UM",
-        },
-        {
-          name: "Philosophie",
-          CC1: "12,00",
-          CC2: "11,00",
-          moyenne: "11,50",
-          coef: "2,00",
-          noteCoef: "23,00",
-          appreciation: "En cours d'acquisition (ECA)",
-          teacher: "Mme MOLLE",
-        },
-      ],
-    },
-    {
-      title: "GROUPE B : MATIERES SCIENTIFIQUES",
-      coefTotal: "17,00",
-      noteTotal: "39,25",
-      moyenne: "2,31",
-      subjects: [
-        {
-          name: "Mathématique",
-          CC1: "1,25",
-          CC2: "0,00",
-          moyenne: "0,63",
-          coef: "6,00",
-          noteCoef: "3,75",
-          appreciation: "Non acquis (NA)",
-          teacher: "M YOSSA",
-        },
-        {
-          name: "Informatique",
-          CC1: "7,00",
-          CC2: "10,00",
-          moyenne: "8,50",
-          coef: "3,00",
-          noteCoef: "25,50",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. Noumbissi",
-        },
-        {
-          name: "SVTEEHB",
-          CC1: "0,00",
-          CC2: "0,00",
-          moyenne: "0,00",
-          coef: "2,00",
-          noteCoef: "0,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M . Dogmo",
-        },
-        {
-          name: "Physique",
-          CC1: "4,00",
-          CC2: "0,00",
-          moyenne: "2,00",
-          coef: "4,00",
-          noteCoef: "8,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. dzuya",
-        },
-        {
-          name: "Chimie",
-          CC1: "2,00",
-          CC2: "0,00",
-          moyenne: "1,00",
-          coef: "2,00",
-          noteCoef: "2,00",
-          appreciation: "Non acquis (NA)",
-          teacher: "M. TEWELE",
-        },
-      ],
-    },
-    {
-      title: "GROUPE C : MATIERES PRATIQUES",
-      coefTotal: "2,00",
-      noteTotal: "26,00",
-      moyenne: "13,00",
-      subjects: [
-        {
-          name: "EPS",
-          CC1: "12,00",
-          CC2: "14,00",
-          moyenne: "13,00",
-          coef: "2,00",
-          noteCoef: "26,00",
-          appreciation: "En cours d'acquisition\n(ECA)",
-          teacher: "M TCHOUAMO",
-        },
-      ],
-    },
-  ];
+export default function BulletinComponent({bulletinDTO}) {
 
   return (
     <div className="bulletin">
@@ -430,24 +272,23 @@ export default function BulletinComponent() {
           <h2>BULLETIN DE NOTES</h2>
           <h3>TRIMESTRE N° I</h3>
           <p style={{ fontSize: "9px" }}>
-            ANNEE SCOLAIRE : <strong>2025/2026</strong>
+            ANNEE SCOLAIRE : <strong>{bulletinDTO.academicYear}</strong>
           </p>
         </div>
 
         <div className="student-info">
           <div className="info-left">
             <p>
-              <strong>Noms et Prénoms :</strong> NOUSSI TANKOU DARYL YANNICK
+              <strong>Noms et Prénoms :</strong>{bulletinDTO.lastname}   {bulletinDTO.firstname}
             </p>
             <p>
               <strong>Date et lieu de naissance :</strong>
             </p>
             <p>
-              <strong>Effectif :</strong> 3
+              <strong>Effectif :</strong> {bulletinDTO.headcount}
             </p>
             <p>
-              <strong>Classe :</strong> 1Ere &nbsp;&nbsp;{" "}
-              <strong>Section :</strong> C
+              <strong>Classe :</strong> {bulletinDTO.classroom}&nbsp;&nbsp;{" "}
             </p>
           </div>
 
@@ -456,7 +297,7 @@ export default function BulletinComponent() {
               <strong>Adresse :</strong>
             </p>
             <p>
-              <strong>Matricule :</strong> F30264
+              <strong>Matricule :</strong> {bulletinDTO.matricule}
             </p>
             <p>
               <strong>Redoublant :</strong> &nbsp;&nbsp;&nbsp; Non
@@ -469,24 +310,23 @@ export default function BulletinComponent() {
 
       <div className="body">
         <div className="discipline"></div>
-        <DisciplineTable groups={groupsData} />
+        <DisciplineTable 
+          evaluation ={bulletinDTO.evaluation}
+          totalCoef = {bulletinDTO.totalCoef} 
+          totalNote = {bulletinDTO.totalNote} 
+          average = {bulletinDTO.average}
+          noteLines = {bulletinDTO.noteLines}
+        />
         <BulletinFooter
-          totalCoef="32,00"
-          totalNote="162,25"
-          classePerformance={{
-            moyenneClasse: "9,78",
-            moyennePremier: "12,56",
-            moyenneDernier: "10,04",
-          }}
-          travailEleve={{
-            moyenneCC1: "8,31",
-            moyenneCC2: "8,56",
-            moyenne2eTrimestre: "8,44",
-            rangTrimestriel: "4",
-            tableauHonneur: "Non",
-          }}
-          appreciation="Non acquis (NA)"
-          dateEtablissement="6/7/2026"
+          average={bulletinDTO.average}
+          firstAverage={bulletinDTO.firstAverage}
+          lastAverage={bulletinDTO.lastAverage}
+          overloadAverage={bulletinDTO.overloadAverage.toFixed(2)}
+          rank={bulletinDTO.rank}
+          totalCoef={bulletinDTO.totalCoef}
+          totalNote={bulletinDTO.totalNote}
+          poweredBy="Truhoster"
+          key={bulletinDTO.rank}
         />
       </div>
     </div>

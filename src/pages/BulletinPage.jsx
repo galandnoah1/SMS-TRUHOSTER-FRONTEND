@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import { Text, EyeIcon } from "lucide-react";
 import "./StudentPage.css";
-import { classroomApi, evaluationApi, noteApi } from "../api/client";
+import {
+  bulletinApi,
+  classroomApi,
+  evaluationApi,
+  noteApi,
+} from "../api/client";
 import BulletinComponent from "../components/BulletinComponent";
 
 export default function BulletinPage() {
@@ -61,6 +66,22 @@ export default function BulletinPage() {
     }
   };
 
+  const [bulletin, setBulletin] = useState({});
+
+  const getBulletinData = async (studentId, evaluation_id) => {
+    try {
+      const response = await bulletinApi.getBulletinData(
+        studentId,
+        evaluation_id,
+      );
+      const data = response.data;
+      setBulletin(data);
+      return data;
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
   useEffect(() => {
     getClassrooms();
     getEvaluations();
@@ -78,14 +99,14 @@ export default function BulletinPage() {
           display: "flex",
           gap: "10px",
           flexDirection: "column",
-          marginBottom:"30px"
+          marginBottom: "30px",
         }}
       >
         <div className="card" style={{ flex: "1" }}>
           <div className="card-header">
             <p>Genération des bulletins</p>
 
-             <div className=" no-print">
+            <div className=" no-print">
               <button
                 className="btn primary no-print"
                 onClick={() => window.print()}
@@ -155,9 +176,13 @@ export default function BulletinPage() {
                         <EyeIcon
                           size={16}
                           style={{ cursor: "pointer" }}
-                          onClick={() => {
+                          onClick={async () => {
+                            const data = await getBulletinData(
+                              student.id,
+                              evaluationId,
+                            );
+                            console.log(data); 
                             setView(true);
-                            getStudentNotes(evaluationId, student.id);
                           }}
                         />
                       </td>
@@ -169,11 +194,13 @@ export default function BulletinPage() {
           )}
         </div>
       </main>
-     
+
       {view && (
         <div className="print-area" style={{boxShadow:"0px 0px 5px rgba(0, 0, 0, 0.15)", width:"210mm"}}>
           <div >
-            <BulletinComponent />
+            <BulletinComponent
+              bulletinDTO={bulletin}
+            />
           </div>
         </div>
       )}

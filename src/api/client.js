@@ -59,4 +59,5 @@ export const bulletinApi = {
     calculateAverage: (studentId, evaluationId)=> api.post(`/api/v1/bulletins/average?studentId=${studentId}&evaluationId=${evaluationId}`),
     getAverage: (studentId, evaluationId) => api.get(`/api/v1/bulletins?studentId=${studentId}&evaluationId=${evaluationId}`),
     setRank: (classroomId, evaluationId, studentId) => api.post(`/api/v1/bulletins/rank?classroomId=${classroomId}&evaluationId=${evaluationId}&studentId=${studentId}`),
+    getBulletinData: (studentId, evaluationId) => api.get(`/api/v1/bulletins/data?studentId=${studentId}&evaluationId=${evaluationId}`)
 }
