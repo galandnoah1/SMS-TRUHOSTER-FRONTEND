@@ -1,10 +1,10 @@
 import "./BulletinComponent.css";
 
 import React from "react";
-import 
 
 
-function BulletinFooter({
+
+function  BulletinFooter({
   totalCoef,
   totalNote,
   overloadAverage,
