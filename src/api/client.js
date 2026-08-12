@@ -163,8 +163,7 @@ export const reportCardApi = {
 // ============================================
 export default {
     api,
-    getAcademicyears,
-    classroomApi,
+     classroomApi,
     studentApi,
     subjectApi,
     teacherApi,

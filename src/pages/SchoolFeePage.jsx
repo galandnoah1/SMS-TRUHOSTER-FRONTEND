@@ -1,7 +1,7 @@
 // SchoolFeePage.jsx
 import { useEffect, useMemo, useState } from "react";
 import { Wallet, Edit3, Save, CircleCheck, CircleDollarSign } from "lucide-react";
-import { classroomApi, getAcademicyears } from "../api/client";
+import { classroomApi} from "../api/client";
 import EmptyState from "../components/EmptyState";
 import Modal from "../components/Modal";
 import "./SchoolFeePage.css";

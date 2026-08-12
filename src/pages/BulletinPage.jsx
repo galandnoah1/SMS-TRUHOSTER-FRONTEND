@@ -3,9 +3,7 @@ import EmptyState from "../components/EmptyState";
 import { Text, EyeIcon } from "lucide-react";
 import "./StudentPage.css";
 import {
-  bulletinApi,
   classroomApi,
-  evaluationApi,
   noteApi,
 } from "../api/client";
 import BulletinComponent from "../components/BulletinComponent";
