@@ -1,6 +1,6 @@
+// src/layouts/SideBar.jsx
 import {
   Book,
-  BookA,
   ClipboardList,
   CreditCard,
   FileText,
@@ -11,109 +11,114 @@ import {
   Megaphone,
   Settings,
   Shield,
-  Text,
   Users,
 } from "lucide-react";
-import { pages_map, users } from "../data/data";
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import "./SideBar.css";
 
-
-import './SideBar.css'
-
-export default function SideBar({ navigate }) {
+export default function SideBar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+  const [user, setUser] = useState({ role: "ADMIN" }); // Simulé pour l'exemple
 
   const nav_items = [
     {
-      key: pages_map.HOME,
+      key: "home",
+      path: "/",
       icon: LayoutDashboardIcon,
-      label: "Acceuil",
+      label: "Accueil",
       section: "MENU",
     },
     {
-      key: pages_map.STUDENTS,
+      key: "students",
+      path: "/eleves",
       icon: Users,
-      label: "Eleves",
+      label: "Élèves",
       section: "",
     },
     {
-      key: pages_map.CLASSES,
+      key: "classes",
+      path: "/classes",
       icon: Layers,
       label: "Classes",
       section: "",
     },
     {
       key: "subjects",
+      path: "/matieres",
       icon: Book,
-      label: "Matieres",
+      label: "Matières",
       section: "",
     },
     {
-      key: pages_map.GRADES,
+      key: "teachers",
+      path: "/enseignants",
+      icon: GraduationCap,
+      label: "Enseignants",
+      section: "",
+    },
+    {
+      key: "grades",
+      path: "/notes",
       icon: ClipboardList,
       label: "Notes",
       section: "",
     },
     {
-      key: pages_map.BULLETINS,
+      key: "bulletins",
+      path: "/bulletins",
       icon: FileText,
       label: "Bulletins",
       section: "",
     },
     {
-      key: pages_map.ANNOUNCES,
+      key: "scolarite",
+      path: "/scolarite",
+      icon: CreditCard,
+      label: "Scolarité",
+      section: "",
+    },
+    {
+      key: "annonces",
+      path: "/annonces",
       icon: Megaphone,
       label: "Annonces",
       section: "",
     },
     {
-      key: pages_map.FRAIS,
-      icon: CreditCard,
-      label: "Scolarite",
-      section: "",
-    },
-    {
-      key: pages_map.TEACHERS,
-      icon: GraduationCap,
-      label: "Enseignants",
+      key: "users",
+      path: "/utilisateurs",
+      icon: Shield,
+      label: "Utilisateurs",
       section: "ADMIN",
     },
     {
-      key: pages_map.USERS,
-      icon: Shield,
-      label: "Utilisateurs",
-      section: ""
-    },
-    {
-      key: pages_map.SETTINGS,
+      key: "settings",
+      path: "/parametres",
       icon: Settings,
-      label: "Parametres",
-      section: ""
+      label: "Paramètres",
+      section: "ADMIN",
     },
   ];
 
-  //   const [page, setPage, collapsed] = useApp();
-
-  //   const [user, logout] = useAuth()
-
-  const [collapsed, setCollapsed] = useState(false)
-  const [user, setUser] = useState(users[0])
-
-  const [page, setPage] = useState(pages_map.HOME)
-
   const logout = () => {
-    setUser(null)
-  }
+    // Logique de déconnexion
+    setUser(null);
+    navigate("/");
+  };
 
-
-
-  const user_initials = user ? user.nom.split(" ").map((word) => word[0]).join("").toUpperCase() : "AD"
-
-
-
+  // Vérifier si un chemin est actif
+  const isActive = (path) => {
+    if (path === "/") {
+      return location.pathname === "/" || location.pathname === "/home";
+    }
+    return location.pathname === path;
+  };
 
   return (
     <div className={`sidebar ${collapsed ? " collapsed" : ""}`}>
-
       <div className="sibebar-head">
         <div className="sidebar-logo"></div>
         <div className="sidebar-title">
@@ -122,48 +127,31 @@ export default function SideBar({ navigate }) {
       </div>
 
       <div className="sidebar-nav">
-        {
-          nav_items.map((item) => {
+        {nav_items.map((item) => {
+          // Cacher les éléments ADMIN pour les non-admins
+          if (item.section === "ADMIN" && user?.role !== "ADMIN") {
+            return null;
+          }
 
-            return (
-              <div key={item.key}>
-
-
-                <button
-                  className={`sidebar-item ${page === item.label.toLowerCase() ? " active" : ""}`}
-                  onClick={() => {
-
-                    setPage(item.label.toLowerCase())
-                    navigate(item.label.toLowerCase())
-
-                  }}
-                >
-                  <item.icon size={18} />
-                  <span>{item.label}</span>
-                </button>
-
-              </div>
-            )
-          })
-        }
+          return (
+            <button
+              key={item.key}
+              className={`sidebar-item ${isActive(item.path) ? " active" : ""}`}
+              onClick={() => navigate(item.path)}
+            >
+              <item.icon size={18} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="sidebar-foot">
-        <button
-          className="sidebar-item logout"
-          onClick={() => logout}
-          style={{
-            marginTop: 6
-          }}
-        >
+        <button className="sidebar-item logout" onClick={logout}>
           <LogOut size={18} />
-          <span>Deconnexion</span>
+          <span>Déconnexion</span>
         </button>
       </div>
-
-
-
-
     </div>
   );
 }

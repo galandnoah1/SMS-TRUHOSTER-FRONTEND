@@ -5,28 +5,36 @@ import EmptyState from "../components/EmptyState";
 import Modal from "../components/Modal";
 import { classroomApi } from "../api/client";
 
+// Définition des énumérations
+const ENUMS = {
+  SECTIONS: ["ANGLOPHONE", "FRANCOPHONE"],
+  LEVELS: [
+    "TERMINALE", "PREMIERE", "SECONDE", "TROISIEME", 
+    "QUATRIEME", "CINQUIEME", "SIXIEME",
+    "FORM1", "FORM2", "FORM3", "FORM4", "FORM5",
+    "LOWERSIXTH", "UPPERSIXTH"
+  ],
+  SPECIALITIES: ["C", "A4", "D"],
+  LV2: ["ALL", "ESP"],
+  REPARTITIONS: ["A", "B"]
+};
+
 export default function ClassePage() {
   const [section_, setSection] = useState("");
-
   const [modal, setModal] = useState(false);
-
-  const [classForm, setClassForm] = useState({
-    sectionId: null,
-    levelId: null,
-    repartitionId: null,
-    lv2_id: null,
-    specialityId: null,
-  });
-
-  // From the server
   const [errors, setErrors] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [levels, setLevels] = useState([]);
-  const [series, setSeries] = useState([]);
-  const [repartitions, setRepartitions] = useState([]);
-  const [lv2s, setLv2s] = useState([]);
-  const [sections, setSections] = useState([]);
 
+  // Structure du formulaire avec les valeurs d'énumération
+  const [classForm, setClassForm] = useState({
+    section: "",
+    level: "",
+    repartition: "",
+    lv2: "",
+    speciality: "",
+  });
+
+  // Récupérer toutes les classes
   const fetchClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
@@ -36,91 +44,57 @@ export default function ClassePage() {
     }
   };
 
-  const fetchLevels = async () => {
-    try {
-      const response = await classroomApi.getLevels();
-      setLevels(response.data.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
-
-  const fetchSections = async () => {
-    try {
-      const response = await classroomApi.getSections();
-      setSections(response.data.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
-
-  const fetchLv2s = async () => {
-    try {
-      const response = await classroomApi.getLv2s();
-      setLv2s(response.data.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
-
-  const fetchRepartitions = async () => {
-    try {
-      const response = await classroomApi.getRepartitions();
-      setRepartitions(response.data.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
-
-  const fetchSpecialities = async () => {
-    try {
-      const response = await classroomApi.getSpecialities();
-      setSeries(response.data.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
-
+  // Ajouter une classe
   const addClassroom = async () => {
     try {
-      const response = await classroomApi.postClassroom(classForm);
-      console.log(classForm);
-      
-
-      if (response.data.success) {
-        fetchClassrooms();
-      } else {
-        console.log(response.data);
-
-        setErrors((e) => [...e, response.data]);
+      // Vérification des champs obligatoires
+      if (!classForm.section || !classForm.level || !classForm.speciality) {
+        setErrors(["Veuillez remplir tous les champs obligatoires (section, niveau, série)"]);
+        return;
       }
 
-      setModal(false);
+      const response = await classroomApi.postClassroom(classForm);
+
+      if (response.data.success) {
+        await fetchClassrooms();
+        setModal(false);
+        // Réinitialiser le formulaire
+        setClassForm({
+          section: "",
+          level: "",
+          repartition: "",
+          lv2: "",
+          speciality: "",
+        });
+        setErrors([]);
+      } else {
+        setErrors([response.data.message || "Erreur lors de la création"]);
+      }
     } catch (error) {
-      console.log(error.message);
+      console.error("Erreur lors de l'ajout:", error);
+      setErrors([error.message || "Erreur lors de la création"]);
     }
   };
 
-
-  const deleteClassroom = async (id) =>{
+  // Supprimer une classe
+  const deleteClassroom = async (id) => {
     try {
-      await classroomApi.deleteClassroom(id)
+      await classroomApi.deleteClassroom(id);
+      await fetchClassrooms();
     } catch (error) {
-       console.log(error.message);
+      console.error("Erreur lors de la suppression:", error);
+      setErrors((e) => [...e, error.message]);
     }
-    fetchClassrooms()
-  }
+  };
 
   useEffect(() => {
     fetchClassrooms();
-    fetchLevels();
-    fetchSections();
-    fetchSpecialities();
-    fetchLv2s();
-    fetchRepartitions();
   }, []);
 
-  const filteredClasses = classes.filter((classe) => classe.section !== "");
+  // Filtrage des classes par section
+  const filteredClasses = section_ 
+    ? classes.filter((classe) => classe.section.toLowerCase() === section_.toLowerCase())
+    : classes;
 
   return (
     <div className="classe-page">
@@ -132,9 +106,7 @@ export default function ClassePage() {
 
         <button
           className="btn primary"
-          onClick={() => {
-            setModal(true);
-          }}
+          onClick={() => setModal(true)}
         >
           <Plus size={15} />
           <span>Ajouter une classe</span>
@@ -145,13 +117,24 @@ export default function ClassePage() {
         <section className="card">
           <div className="card-body">
             <div className="section-tabs">
-              {sections.map((section) => (
+              {/* Bouton pour afficher toutes les classes */}
+              <button
+                className={`btn small${!section_ ? " active" : ""}`}
+                onClick={() => setSection("")}
+              >
+                <span>Toutes</span>
+              </button>
+              
+              {/* Boutons pour filtrer par section */}
+              {ENUMS.SECTIONS.map((section) => (
                 <button
-                  className={`btn small${section_.toLowerCase() == section.name.toLowerCase() ? " active" : ""} ${section.name.toLowerCase() === "anglophone" ? " anglophone" : " fracophone"}`}
-                  key={section.id}
-                  onClick={() => setSection(section.name.toLowerCase())}
+                  key={section}
+                  className={`btn small${
+                    section_.toLowerCase() === section.toLowerCase() ? " active" : ""
+                  } ${section.toLowerCase() === "anglophone" ? " anglophone" : " francophone"}`}
+                  onClick={() => setSection(section.toLowerCase())}
                 >
-                  <span>{section.name.toLowerCase()}</span>
+                  <span>{section.toLowerCase()}</span>
                 </button>
               ))}
             </div>
@@ -162,7 +145,7 @@ export default function ClassePage() {
               <EmptyState
                 icon={Layers}
                 title="Aucune classe"
-                sub="Aucune classe pour ce cycle"
+                sub={section_ ? `Aucune classe en section ${section_}` : "Aucune classe disponible"}
               />
             ) : (
               <table className="table">
@@ -183,24 +166,19 @@ export default function ClassePage() {
                           {classe.name}
                         </span>
                       </td>
-
                       <td>
                         <span>{classe.section.toUpperCase()}</span>
                       </td>
-
                       <td>
                         <div style={{ display: "flex", alignItems: "center" }}>
-                          {classe.studentCount}
+                          {classe.size || classe.studentCount || 0}
                         </div>
                       </td>
-
                       <td>
                         <Trash
                           size={15}
                           color="red"
-                          style={{
-                            cursor: "pointer",
-                          }}
+                          style={{ cursor: "pointer" }}
                           onClick={() => deleteClassroom(classe.id)}
                         />
                       </td>
@@ -212,13 +190,20 @@ export default function ClassePage() {
           </div>
         </section>
 
+        {/* Modal d'ajout */}
         <Modal
           open={modal}
-          onClose={() => setModal(false)}
+          onClose={() => {
+            setModal(false);
+            setErrors([]);
+          }}
           title="Ajouter une classe"
           footer={
             <>
-              <button className="btn secondary" onClick={() => setModal(false)}>
+              <button className="btn secondary" onClick={() => {
+                setModal(false);
+                setErrors([]);
+              }}>
                 Annuler
               </button>
               <button className="btn primary" onClick={addClassroom}>
@@ -228,47 +213,54 @@ export default function ClassePage() {
             </>
           }
         >
-          <>
+          <div>
+            {/* Affichage des erreurs */}
+            {errors.length > 0 && (
+              <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
+                {errors.map((error, index) => (
+                  <div key={index}>• {error}</div>
+                ))}
+              </div>
+            )}
+
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">Niveau</label>
-
+                <label className="form-label">Niveau *</label>
                 <select
                   className="form-control"
-                  value={classForm.levelId}
+                  value={classForm.level}
                   onChange={(e) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      levelId: e.target.value,
+                      level: e.target.value,
                     }))
                   }
                 >
-                  <option value=""></option>
-                  {levels.map((level) => (
-                    <option key={level.id} value={level.id}>
-                      {level.name.toUpperCase()}
+                  <option value="">Sélectionner un niveau</option>
+                  {ENUMS.LEVELS.map((level) => (
+                    <option key={level} value={level}>
+                      {level}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Serie</label>
-
+                <label className="form-label">Série *</label>
                 <select
                   className="form-control"
-                  value={classForm.specialityId}
+                  value={classForm.speciality}
                   onChange={(e) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      specialityId: e.target.value,
+                      speciality: e.target.value,
                     }))
                   }
                 >
-                  <option value=""></option>
-                  {series.map((serie) => (
-                    <option key={serie.id} value={serie.id}>
-                      {serie.name}
+                  <option value="">Sélectionner une série</option>
+                  {ENUMS.SPECIALITIES.map((speciality) => (
+                    <option key={speciality} value={speciality}>
+                      {speciality}
                     </option>
                   ))}
                 </select>
@@ -278,43 +270,41 @@ export default function ClassePage() {
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">LV2</label>
-
                 <select
                   className="form-control"
-                  value={classForm.lv2_id}
+                  value={classForm.lv2}
                   onChange={(e) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      lv2_id: e.target.value,
+                      lv2: e.target.value,
                     }))
                   }
                 >
-                  <option value=""></option>
-                  {lv2s.map((lv2) => (
-                    <option key={lv2.id} value={lv2.id}>
-                      {lv2.name}
+                  <option value="">Sélectionner une LV2</option>
+                  {ENUMS.LV2.map((lv2) => (
+                    <option key={lv2} value={lv2}>
+                      {lv2}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Section</label>
-
+                <label className="form-label">Section *</label>
                 <select
                   className="form-control"
-                  value={classForm.sectionId}
+                  value={classForm.section}
                   onChange={(e) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      sectionId: e.target.value,
+                      section: e.target.value,
                     }))
                   }
                 >
-                  <option value=""></option>
-                  {sections.map((section) => (
-                    <option key={section.id} value={section.id}>
-                      {section.name}
+                  <option value="">Sélectionner une section</option>
+                  {ENUMS.SECTIONS.map((section) => (
+                    <option key={section} value={section}>
+                      {section}
                     </option>
                   ))}
                 </select>
@@ -323,28 +313,31 @@ export default function ClassePage() {
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">Repartition</label>
-
+                <label className="form-label">Répartition</label>
                 <select
                   className="form-control"
-                  value={classForm.repartitionId}
+                  value={classForm.repartition}
                   onChange={(e) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      repartitionId: e.target.value,
+                      repartition: e.target.value,
                     }))
                   }
                 >
-                  <option value=""></option>
-                  {repartitions.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
+                  <option value="">Sélectionner une répartition</option>
+                  {ENUMS.REPARTITIONS.map((repartition) => (
+                    <option key={repartition} value={repartition}>
+                      {repartition}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
-          </>
+
+            <div style={{ marginTop: "10px", fontSize: "12px", color: "#666" }}>
+              * Champs obligatoires
+            </div>
+          </div>
         </Modal>
       </main>
     </div>

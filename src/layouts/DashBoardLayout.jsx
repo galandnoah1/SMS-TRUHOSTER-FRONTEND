@@ -1,27 +1,22 @@
+// src/layouts/DashBoardLayout.jsx
 import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import SideBar from "./SideBar";
-import './DashBoardLayout.css'
 import Navbar from "./Navbar";
+import "./DashBoardLayout.css";
 
+export default function DashBoardLayout() {
+  const [collapsed, setCollapsed] = useState(false);
 
-export default function DashBoardLayout({ children, navigate }) {
-    const [collapsed, setCollapsed] = useState(false)
-
-    return (
-        <div className="layout">
-            <SideBar
-                navigate={navigate}
-            />
-
-            <div className={`main-wrap${collapsed ? " collapsed" : ""}`}>
-                <Navbar />
-                <main className="main-content">
-                    {children}
-                </main>
-
-            </div>
-        </div>
-    );
+  return (
+    <div className="layout">
+      <SideBar />
+      <div className={`main-wrap${collapsed ? " collapsed" : ""}`}>
+        <Navbar />
+        <main className="main-content">
+          <Outlet /> 
+        </main>
+      </div>
+    </div>
+  );
 }
-
-
