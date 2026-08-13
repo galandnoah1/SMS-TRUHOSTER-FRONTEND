@@ -11,6 +11,7 @@ import BulletinPage from "./pages/BulletinPage";
 import SchoolFeePage from "./pages/SchoolFeePage";
 import AnnouncePage from "./pages/AnnouncePage";
 import "./styles/global.css";
+import PrintPage from "./pages/PrintPage";
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="bulletins" element={<BulletinPage />} />
           <Route path="scolarite" element={<SchoolFeePage />} />
           <Route path="annonces" element={<AnnouncePage />} />
+          <Route path="print/:id" element={<PrintPage />}/>
         </Route>
       </Routes>
     </BrowserRouter>

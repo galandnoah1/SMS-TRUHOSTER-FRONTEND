@@ -3,6 +3,7 @@ import { RefreshCw, Printer } from "lucide-react";
 import { classroomApi, reportCardApi } from "../api/client";
 import "./ReportCardPage.css";
 import "./StudentPage.css";
+import { useNavigate } from "react-router-dom";
 export default function BulletinPage() {
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -13,6 +14,8 @@ export default function BulletinPage() {
 
   const [reportCards, setReportCards] = useState([]);
   const [hasGenerated, setHasGenerated] = useState(false);
+
+  const navigate = useNavigate()
 
 
   const [showConfirm, setShowConfirm] = useState(false);
@@ -113,7 +116,7 @@ export default function BulletinPage() {
         <div>
           <h1 className="page-title">Gestion des bulletins</h1>
           <div className="page-sub">
-            {hasGenerated ? `${reportCards.length} bulletin(s) généré(s)` : ""}
+            {hasGenerated ? `${reportCards.length} bulletins générés` : ""}
           </div>
         </div>
       </header>
@@ -247,7 +250,9 @@ export default function BulletinPage() {
                       
                       >
                         
-                         <button   style={{
+                         <button  
+                         onClick={()=> {navigate(`/print/${reportCard.id}`)}}
+                         style={{
                           display:"flex",
                           alignItems:"center",
                           gap:"5px",
