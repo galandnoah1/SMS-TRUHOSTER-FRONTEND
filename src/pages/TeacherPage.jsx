@@ -22,7 +22,9 @@ export default function TeacherPage() {
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    sex: "M"
+    sex: "M",
+    classroomId: null,
+    subjectId: null
   });
 
   // Formulaire d'affectation
@@ -37,8 +39,8 @@ export default function TeacherPage() {
     try {
       const response = await subjectApi.getSubjects();
       const data = response.data;
-      if (data.success) {
-        setSubjects(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setSubjects(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -52,8 +54,8 @@ export default function TeacherPage() {
     try {
       const response = await classroomApi.getClassrooms();
       const data = response.data;
-      if (data.success) {
-        setClassrooms(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassrooms(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -71,8 +73,8 @@ export default function TeacherPage() {
     try {
       const response = await teacherApi.getClassTeachers(classroomId);
       const data = response.data;
-      if (data.success) {
-        setClassTeachers(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassTeachers(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -92,7 +94,7 @@ export default function TeacherPage() {
     try {
       const response = await teacherApi.addTeacher(form);
       const data = response.data;
-      if (data.success) {
+      if (response.status >= 200 && response.status <= 201) {
         // Rafraîchir la liste des professeurs de la classe sélectionnée
         if (selectedClassId) {
           await getClassTeachers(selectedClassId);
@@ -105,7 +107,7 @@ export default function TeacherPage() {
       }
     } catch (error) {
       console.log(error.message);
-      setErrors([error.message]);
+      setErrors([error]);
     } finally {
       setSubmitting(false);
     }
@@ -122,7 +124,7 @@ export default function TeacherPage() {
     try {
       const response = await teacherApi.addAffectation(affectForm);
       const data = response.data;
-      if (data.success) {
+      if (response.status >= 200 && response.status <= 201) {
         // Rafraîchir la liste des professeurs de la classe sélectionnée
         if (selectedClassId) {
           await getClassTeachers(selectedClassId);
@@ -321,35 +323,36 @@ export default function TeacherPage() {
           {errors.length > 0 && (
             <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
               {errors.map((error, index) => (
-                <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
               ))}
             </div>
           )}
-
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Nom complet *</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Nom de l'enseignant"
-                value={form.name}
-                onChange={handleChange("name")}
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Téléphone *</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Numéro de téléphone"
-                value={form.phone}
-                onChange={handleChange("phone")}
-              />
-            </div>
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Nom complet *</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Nom de l'enseignant"
+              value={form.name}
+              onChange={handleChange("name")}
+            />
           </div>
 
+          <div className="form-group">
+            <label className="form-label">Téléphone *</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Numéro de téléphone"
+              value={form.phone}
+              onChange={handleChange("phone")}
+            />
+          </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label className="form-label">Sexe *</label>
             <select className="form-control" value={form.sex} onChange={handleChange("sex")}>
@@ -357,6 +360,38 @@ export default function TeacherPage() {
               <option value="F">Féminin (F)</option>
             </select>
           </div>
+
+          <div className="form-group">
+            <label className="form-label">Classe *</label>
+            <select
+              className="form-control"
+              value={form.classroomId}
+              onChange={handleChange("classroomId")}
+            >
+              <option value="">Sélectionner une classe</option>
+              {classrooms.map((classroom) => (
+                <option key={classroom.id} value={classroom.id}>
+                  {classroom.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Matière *</label>
+          <select
+            className="form-control"
+            value={form.subjectId}
+            onChange={handleChange("subjectId")}
+          >
+            <option value="">Sélectionner une matière</option>
+            {subjects.map((subject) => (
+              <option key={subject.id} value={subject.id}>
+                {subject.name}
+              </option>
+            ))}
+          </select>
 
           <div style={{ marginTop: "10px", fontSize: "12px", color: "#666" }}>
             * Champs obligatoires

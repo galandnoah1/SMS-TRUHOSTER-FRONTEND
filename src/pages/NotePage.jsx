@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import { Text, PlusCircleIcon, EyeIcon, Pencil, Trash, Save, } from "lucide-react";
 import "./StudentPage.css";
-import { classroomApi, noteApi } from "../api/client";
+import { classroomApi, noteApi, studentApi } from "../api/client";
 import { subjectApi } from "../api/client";
 import Modal from "../components/Modal";
 
@@ -43,6 +43,14 @@ export default function NotePage() {
     classroomId: ""
   });
 
+  //Formulaire de mise à jour d'une note 
+  const [updateNoteForm, setUpdateNoteForm] = useState({
+    note: null,
+    subjectId: null,
+    evaluation: EVALUATIONS[0],
+    classroomId: null
+  })
+
   // Formulaire notes en masse
   const [bulkForm, setBulkForm] = useState({
     classroomId: "",
@@ -55,8 +63,8 @@ export default function NotePage() {
   const getClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      if (response.data.success) {
-        setClassrooms(response.data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassrooms(response.data);
       }
     } catch (error) {
       console.log(error.message);
@@ -67,8 +75,8 @@ export default function NotePage() {
   const getSubjects = async () => {
     try {
       const response = await subjectApi.getSubjects();
-      if (response.data.success) {
-        setSubjects(response.data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setSubjects(response.data);
       }
     } catch (error) {
       console.log(error.message);
@@ -82,7 +90,7 @@ export default function NotePage() {
       return;
     }
     try {
-      const response = await classroomApi.getStudents(classroomId);
+      const response = await studentApi.getStudentsByClassroom(classroomId);
       setStudents(response.data);
     } catch (error) {
       setErrors((err) => [...err, error.message]);
@@ -97,7 +105,7 @@ export default function NotePage() {
     }
 
     try {
-      const response = await noteApi.getNotesByFilters(
+      const response = await noteApi.searchNotes(
         filters.classroomId,
         filters.subjectId,
         filters.evaluation
@@ -139,7 +147,7 @@ export default function NotePage() {
       }
     } catch (error) {
       console.log(error.message);
-      setErrors([error.message]);
+      setErrors([error.response.data.error]);
     } finally {
       setSubmitting(false);
     }
@@ -194,12 +202,10 @@ export default function NotePage() {
 
     setSubmitting(true);
     try {
-      const payload = {
-        note: parseFloat(editingNote.note)
-      };
 
-      const response = await noteApi.updateNote(editingNote.id, payload);
-      if (response.data.success) {
+
+      const response = await noteApi.updateNote(editingNote.id, updateNoteForm);
+      if (response.status >= 200 && response.status <= 201) {
         await getNotes();
         setEditModal(false);
         setEditingNote(null);
@@ -304,7 +310,7 @@ export default function NotePage() {
             onClick={() => setModal(true)}
           >
             <PlusCircleIcon size={18} />
-            <span>Saisie individuelle</span>
+            <span>Saisie de note</span>
           </button>
 
           <button
@@ -316,6 +322,7 @@ export default function NotePage() {
               }
               openBulkModal(filters.classroomId);
             }}
+            disabled={true}
           >
             <PlusCircleIcon size={18} />
             <span> Saisie en masse</span>
@@ -379,7 +386,7 @@ export default function NotePage() {
             {errors.length > 0 && (
               <div className="alert alert-danger" style={{ marginTop: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
                 {errors.map((error, index) => (
-                  <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                  <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
                 ))}
               </div>
             )}
@@ -423,7 +430,15 @@ export default function NotePage() {
                         <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
                           <button
                             className="btn small secondary"
-                            onClick={() => openEditModal(note)}
+                            onClick={() => {
+                              openEditModal(note);
+                              setUpdateNoteForm({
+                                ...updateNoteForm,
+                                evaluation: filters.evaluation,
+                                subjectId: filters.subjectId,
+                                classroomId: filters.classroomId
+                              })
+                            }}
                             title="Modifier"
                           >
                             <Pencil size={15} />
@@ -474,23 +489,26 @@ export default function NotePage() {
           {errors.length > 0 && (
             <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
               {errors.map((error, index) => (
-                <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
               ))}
             </div>
           )}
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Élève *</label>
+              <label className="form-label">Classe *</label>
               <select
                 className="form-control"
-                value={noteForm.studentId}
-                onChange={(e) => setNoteForm({ ...noteForm, studentId: e.target.value })}
+                value={noteForm.classroomId}
+                onChange={(e) => {
+                  setNoteForm({ ...noteForm, classroomId: e.target.value });
+                  if (e.target.value) getStudents(e.target.value);
+                }}
               >
-                <option value="">Sélectionner un élève</option>
-                {students.map((student) => (
-                  <option key={student.id} value={student.id}>
-                    {student.lastname} {student.firstname}
+                <option value="">Sélectionner une classe</option>
+                {classrooms.map((classroom) => (
+                  <option key={classroom.id} value={classroom.id}>
+                    {classroom.name}
                   </option>
                 ))}
               </select>
@@ -531,19 +549,16 @@ export default function NotePage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Classe *</label>
+              <label className="form-label">Élève *</label>
               <select
                 className="form-control"
-                value={noteForm.classroomId}
-                onChange={(e) => {
-                  setNoteForm({ ...noteForm, classroomId: e.target.value });
-                  if (e.target.value) getStudents(e.target.value);
-                }}
+                value={noteForm.studentId}
+                onChange={(e) => setNoteForm({ ...noteForm, studentId: e.target.value })}
               >
-                <option value="">Sélectionner une classe</option>
-                {classrooms.map((classroom) => (
-                  <option key={classroom.id} value={classroom.id}>
-                    {classroom.name}
+                <option value="">Sélectionner un élève</option>
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {student.lastname} {student.firstname}
                   </option>
                 ))}
               </select>
@@ -597,7 +612,7 @@ export default function NotePage() {
           {errors.length > 0 && (
             <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
               {errors.map((error, index) => (
-                <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
               ))}
             </div>
           )}
@@ -721,7 +736,7 @@ export default function NotePage() {
           {errors.length > 0 && (
             <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
               {errors.map((error, index) => (
-                <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
               ))}
             </div>
           )}
@@ -768,7 +783,10 @@ export default function NotePage() {
                     className="form-control"
                     placeholder="Entrer la nouvelle note"
                     value={editingNote.note || editingNote.value_ || ""}
-                    onChange={(e) => setEditingNote({ ...editingNote, note: e.target.value })}
+                    onChange={(e) => {
+                      setEditingNote({ ...editingNote, note: e.target.value }),
+                        setUpdateNoteForm({ ...updateNoteForm, note: e.target.value })
+                    }}
                     min="0"
                     max="20"
                     step="0.5"

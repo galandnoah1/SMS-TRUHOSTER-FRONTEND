@@ -25,31 +25,23 @@ export default function BulletinPage() {
   const getClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      if (response.data.success) {
-        setClassrooms(response.data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassrooms(response.data);
       } else {
-        setErrors((err) => [...err, response.data.data]);
+        setErrors((err) => [...err, response.data]);
       }
     } catch (error) {
       console.log(error.message);
     }
   };
 
-  const getEvaluations = async () => {
-    try {
-      const response = await evaluationApi.getEvaluations();
-      setEvaluations(response.data);
-    } catch (error) {
-      console.log(error.message);
-    }
-  };
 
   const getStudents = async (id) => {
     try {
       const response = await classroomApi.getStudents(id);
       setStudents(response.data);
     } catch (error) {
-      setErrors((err) => [...err, error.message]);
+      setErrors((err) => [...err, error.response.data.error]);
       console.log(error.message);
     }
   };
@@ -57,7 +49,7 @@ export default function BulletinPage() {
   const getStudentNotes = async (evaluationId, studentId) => {
     try {
       const response = await noteApi.getNotes(evaluationId, studentId);
-      const data = response.data.data;
+      const data = response.data;
       alert(data[0].studentName);
     } catch (error) {
       console.log(error.message);
@@ -82,7 +74,6 @@ export default function BulletinPage() {
 
   useEffect(() => {
     getClassrooms();
-    getEvaluations();
   }, []);
 
   return (
@@ -179,7 +170,7 @@ export default function BulletinPage() {
                               student.id,
                               evaluationId,
                             );
-                            console.log(data); 
+                            console.log(data);
                             setView(true);
                           }}
                         />
@@ -194,7 +185,7 @@ export default function BulletinPage() {
       </main>
 
       {view && (
-        <div className="print-area" style={{boxShadow:"0px 0px 5px rgba(0, 0, 0, 0.15)", width:"210mm"}}>
+        <div className="print-area" style={{ boxShadow: "0px 0px 5px rgba(0, 0, 0, 0.15)", width: "210mm" }}>
           <div >
             <BulletinComponent
               bulletinDTO={bulletin}

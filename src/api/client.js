@@ -146,7 +146,10 @@ export const noteApi = {
   addBulkNotes: (data) => api.post("/api/v1/notes/bulk", data),
 
   // GET /api/v1/notes/search - Lister les notes par classe, matière et évaluation
-  searchNotes: (params) => api.get("/api/v1/notes/search", { params }),
+  searchNotes: (classroomId, subjectId, evaluation) =>
+    api.get(
+      `/api/v1/notes/search?classroomId=${classroomId}&subjectId=${subjectId}&evaluation=${evaluation}`,
+    ),
 };
 
 // ============================================

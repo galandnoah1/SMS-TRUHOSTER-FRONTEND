@@ -48,8 +48,8 @@ export default function ClassePage() {
   const addClassroom = async () => {
     try {
       // Vérification des champs obligatoires
-      if (!classForm.section || !classForm.level || !classForm.speciality) {
-        setErrors(["Veuillez remplir tous les champs obligatoires (section, niveau, série)"]);
+      if (!classForm.section || !classForm.level) {
+        setErrors(["Veuillez remplir tous les champs obligatoires (section, niveau)"]);
         return;
       }
 
@@ -245,7 +245,7 @@ export default function ClassePage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Série *</label>
+                <label className="form-label">Série</label>
                 <select
                   className="form-control"
                   value={classForm.speciality}
