@@ -1,7 +1,4 @@
-/* =========================================================
-   BulletinComponent.css
-   Styles du bulletin de notes (impression A4 - 210mm)
-   ========================================================= */
+
 
 .bulletin {
   width: 210mm;
@@ -246,42 +243,4 @@
 .btn--download {
   background: #1a1a1a;
   color: #fff;
-}
-
-/* ---------- Impression / format A4 ---------- */
-
-@page {
-  size: A4;
-  margin: 10mm;
-}
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-  }
-
-  .bulletin-wrapper {
-    width: auto;
-  }
-
-  .bulletin {
-    width: 100%;
-    margin: 0;
-    box-shadow: none;
-  }
-
-  .bulletin-footer {
-    width: 100%;
-  }
-
-  /* Évite qu'une ligne du tableau soit coupée entre deux pages */
-  .notes-table tr,
-  .bulletin-footer .cell {
-    break-inside: avoid;
-  }
 }

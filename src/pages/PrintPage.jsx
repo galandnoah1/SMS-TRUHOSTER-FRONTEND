@@ -1,15 +1,38 @@
 import "./StudentPage.css"
+import "./PrintPage.css"
 import { reportCardApi } from "../api/client";
 import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import BulletinComponent from "../components/BulletinComponent";
+
+
+function BulletinActions({ onPrint, onDownload, isDownloading }) {
+  return (
+    <div className="bulletin-actions no-print">
+      <button type="button" className="btn btn--print" onClick={onPrint}>
+        Imprimer
+      </button>
+      <button
+        type="button"
+        className="btn btn--download"
+        onClick={onDownload}
+        disabled={isDownloading}
+      >
+        {isDownloading ? "Génération..." : "Télécharger PDF"}
+      </button>
+    </div>
+  );
+}
+
 function PrintPage()
 {
     const {id} = useParams();
+     const bulletinRef = useRef(null);
 
     const [reportCard, setReportCard] = useState(null)
     const [errors, setErrors] = useState([])
     const [loading, setLoading] = useState(true)
+      const [isDownloading, setIsDownloading] = useState(false);
 
     const fetchReportCard = async (id) => {
         setLoading(true)
@@ -34,6 +57,60 @@ function PrintPage()
             setLoading(false)
         }
     }
+      const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownload = async () => {
+    if (!bulletinRef.current) return;
+    setIsDownloading(true);
+    try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+
+      const canvas = await html2canvas(bulletinRef.current, {
+        scale: 2, // meilleure résolution
+        useCORS: true,
+      });
+      const imgData = canvas.toDataURL("image/png");
+
+      // Format A4 portrait en mm
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      // On adapte la hauteur de l'image au ratio de la page A4
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+      if (imgHeight <= pageHeight) {
+        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, imgHeight);
+      } else {
+        // Contenu plus long qu'une page : on découpe sur plusieurs pages
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+      }
+
+      const fileName = `bulletin_${reportCard.student ?? "eleve"}_${reportCard.classroom}_Trimestre-${reportCard.trimester[1]}.pdf`.replace(/\s+/g, "_");
+      pdf.save(fileName);
+    } catch (error) {
+      console.error("Erreur lors de la génération du PDF :", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
 
     useEffect(()=>{
         fetchReportCard(id)
@@ -42,10 +119,18 @@ function PrintPage()
     return (
         <>
             <div className="print-page">
+                <BulletinActions
+                 isDownloading={isDownloading}
+                 onDownload={handleDownload}
+                 onPrint={handlePrint}
+                
+                />
+                
                 {
                     loading ? "Chargement..." : (
                         <BulletinComponent 
                             reportCard={reportCard}
+                            ref={bulletinRef}
                         />
                     )
                 }

@@ -1,5 +1,5 @@
 import "./BulletinComponent.css";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, forwardRef} from "react";
 import logo from "../assets/logo.png";
 
 // ---------------------------------------------------------------------------
@@ -46,23 +46,6 @@ function getAppreciation(note) {
   return "Excellent";
 }
 
-function BulletinActions({ onPrint, onDownload, isDownloading }) {
-  return (
-    <div className="bulletin-actions no-print">
-      <button type="button" className="btn btn--print" onClick={onPrint}>
-        Imprimer
-      </button>
-      <button
-        type="button"
-        className="btn btn--download"
-        onClick={onDownload}
-        disabled={isDownloading}
-      >
-        {isDownloading ? "Génération..." : "Télécharger PDF"}
-      </button>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Sous-composants
@@ -268,11 +251,48 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
 // Composant principal
 // ---------------------------------------------------------------------------
 
-export default function BulletinComponent({ reportCard }) {
+// export default function BulletinComponent({ reportCard }) {
+//   const trimesterNum = normalizeTrimester(reportCard.trimester);
+//   const { cc1Label, cc2Label } = TRIMESTER_CONFIG[trimesterNum];
+//   const bulletinRef = useRef(null);
+
+
+//   const { totalCoef, totalNote } = useMemo(() => {
+//     return reportCard.noteLines.reduce(
+//       (acc, line) => ({
+//         totalCoef: acc.totalCoef + (line.coefficient || 0),
+//         totalNote: acc.totalNote + (line.notecoefficie || 0),
+//       }),
+//       { totalCoef: 0, totalNote: 0 }
+//     );
+//   }, [reportCard.noteLines]);
+
+
+//   return (
+//     <div className="bulletin-wrapper">
+   
+
+//       <div className="bulletin" ref={bulletinRef}>
+//         <BulletinHeader reportCard={reportCard} />
+
+//         <div className="body">
+//           <DisciplineTable
+//             noteLines={reportCard.noteLines}
+//             cc1Label={cc1Label}
+//             cc2Label={cc2Label}
+//             totalCoef={totalCoef}
+//             totalNote={totalNote}
+//             average={reportCard.average}
+//           />
+//           <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+const BulletinComponent = forwardRef(function BulletinComponent({ reportCard }, ref) {
   const trimesterNum = normalizeTrimester(reportCard.trimester);
   const { cc1Label, cc2Label } = TRIMESTER_CONFIG[trimesterNum];
-  const bulletinRef = useRef(null);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   const { totalCoef, totalNote } = useMemo(() => {
     return reportCard.noteLines.reduce(
@@ -284,83 +304,22 @@ export default function BulletinComponent({ reportCard }) {
     );
   }, [reportCard.noteLines]);
 
-  const handlePrint = () => {
-    window.print();
-  };
-
-  const handleDownload = async () => {
-    if (!bulletinRef.current) return;
-    setIsDownloading(true);
-    try {
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        import("html2canvas"),
-        import("jspdf"),
-      ]);
-
-      const canvas = await html2canvas(bulletinRef.current, {
-        scale: 2, // meilleure résolution
-        useCORS: true,
-      });
-      const imgData = canvas.toDataURL("image/png");
-
-      // Format A4 portrait en mm
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      // On adapte la hauteur de l'image au ratio de la page A4
-      const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, imgHeight);
-      } else {
-        // Contenu plus long qu'une page : on découpe sur plusieurs pages
-        let heightLeft = imgHeight;
-        let position = 0;
-
-        pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
-        heightLeft -= pageHeight;
-
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
-          heightLeft -= pageHeight;
-        }
-      }
-
-      const fileName = `bulletin_${reportCard.student ?? "eleve"}_T${trimesterNum}.pdf`.replace(/\s+/g, "_");
-      pdf.save(fileName);
-    } catch (error) {
-      console.error("Erreur lors de la génération du PDF :", error);
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
   return (
-    <div className="bulletin-wrapper">
-      <BulletinActions
-        onPrint={handlePrint}
-        onDownload={handleDownload}
-        isDownloading={isDownloading}
-      />
-
-      <div className="bulletin" ref={bulletinRef}>
-        <BulletinHeader reportCard={reportCard} />
-
-        <div className="body">
-          <DisciplineTable
-            noteLines={reportCard.noteLines}
-            cc1Label={cc1Label}
-            cc2Label={cc2Label}
-            totalCoef={totalCoef}
-            totalNote={totalNote}
-            average={reportCard.average}
-          />
-          <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
-        </div>
+    <div className="bulletin" ref={ref}>
+      <BulletinHeader reportCard={reportCard} />
+      <div className="body">
+        <DisciplineTable
+          noteLines={reportCard.noteLines}
+          cc1Label={cc1Label}
+          cc2Label={cc2Label}
+          totalCoef={totalCoef}
+          totalNote={totalNote}
+          average={reportCard.average}
+        />
+        <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
       </div>
     </div>
   );
-}
+});
+
+export default BulletinComponent;

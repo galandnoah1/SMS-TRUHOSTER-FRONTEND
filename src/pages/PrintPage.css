@@ -1,0 +1,24 @@
+@media print {
+ 
+  body * {
+    visibility: hidden;
+  }
+
+
+  .print-page,
+  .print-page * {
+    visibility: visible;
+  }
+
+  
+  .print-page {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
