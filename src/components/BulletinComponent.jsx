@@ -1,5 +1,6 @@
 import "./BulletinComponent.css";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import logo from "../assets/logo.png";
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -13,7 +14,7 @@ const TRIMESTER_CONFIG = {
 };
 
 // Rang maximum donnant droit au tableau d'honneur (1 = meilleur élève).
-const HONOR_ROLL_MAX_RANK = 3;
+const HONOR_ROLL_MAX_AVERAGE = 12;
 
 const CONDUITE_LABELS = [
   "Retard. Just (h)",
@@ -45,6 +46,24 @@ function getAppreciation(note) {
   return "Excellent";
 }
 
+function BulletinActions({ onPrint, onDownload, isDownloading }) {
+  return (
+    <div className="bulletin-actions no-print">
+      <button type="button" className="btn btn--print" onClick={onPrint}>
+        Imprimer
+      </button>
+      <button
+        type="button"
+        className="btn btn--download"
+        onClick={onDownload}
+        disabled={isDownloading}
+      >
+        {isDownloading ? "Génération..." : "Télécharger PDF"}
+      </button>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Sous-composants
 // ---------------------------------------------------------------------------
@@ -64,7 +83,7 @@ function BulletinHeader({ reportCard }) {
         </div>
 
         <div className="second">
-          <img src="/logo.png" alt="MD Bilingual College Logo" className="logo" />
+          <img src={logo} alt="MD Bilingual College Logo" className="logo" />
         </div>
 
         <div className="third">
@@ -85,13 +104,9 @@ function BulletinHeader({ reportCard }) {
 
       <div className="student-info">
         <div className="info-left">
-          <p><strong>Nom et Prénom :</strong> {reportCard.student}</p>
-          <p><strong>Classe :</strong> {reportCard.classroom}</p>
+          <p>Nom et Prénom : &nbsp;&nbsp; <strong>{reportCard.student}</strong></p>
+          <p>Classe :&nbsp;&nbsp; <strong>{reportCard.classroom}</strong></p>
         </div>
-        <div className="info-right">
-          <p><strong>Rang :</strong> {reportCard.ranking}</p>
-        </div>
-        <div className="photo-box">Photo 4x4</div>
       </div>
     </div>
   );
@@ -131,7 +146,7 @@ function DisciplineTable({ noteLines, cc1Label, cc2Label, totalCoef, totalNote, 
             <td colSpan={4} className="total-label">TOTAL</td>
             <td>{totalCoef}</td>
             <td>{totalNote}</td>
-            <td colSpan={2} className="moy-cell">MOY&nbsp;&nbsp;&nbsp;{average}&nbsp;&nbsp;/20</td>
+            <td colSpan={2} className="moy-cell">MOY&nbsp;&nbsp;&nbsp;{fixIt2(average)}&nbsp;&nbsp;/20</td>
           </tr>
         </tbody>
       </table>
@@ -168,12 +183,12 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
     appreciation,
   } = reportCard;
 
-  const isHonorRoll = ranking != null && ranking <= HONOR_ROLL_MAX_RANK;
+  const isHonorRoll = average != null && average >= HONOR_ROLL_MAX_AVERAGE;
 
   return (
     <div className="bulletin-footer">
       {/* Ligne 1 : DISCIPLINE / TOTAL */}
-      <Cell col="1 / 6" row="1" className="cell--left cell--title">DISCIPLINE</Cell>
+      <Cell col="1 / 6" row="1" className="cell--section-title cell--title">DISCIPLINE</Cell>
 
       {/* Ligne 2 : en-têtes */}
       <Cell col="1" row="2" className="cell--left cell--nowrap">Conduite Travail</Cell>
@@ -181,8 +196,9 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
       <Cell col="3" row="2" className="cell--conduite-input" />
       <Cell col="4" row="2" className="cell--conduite-input" />
       <Cell col="5" row="2" className="cell--italic">Annuel</Cell>
-      <Cell col="6 / 8" row="2" className="cell--section-title">PERFORMANCE DE LA CLASSE</Cell>
-      <Cell col="8 / 10" row="2" className="cell--section-title">TRAVAIL DE L'ELEVE</Cell>
+      <Cell col="6 / 10" row="1" className="cell--section-title">PERFORMANCE</Cell>
+      <Cell col="6 / 8" row="2" className="cell--section-title">DE LA CLASSE</Cell>
+      <Cell col="8 / 10" row="2" className="cell--section-title">DE L'ELEVE</Cell>
 
       {/* Lignes 3 à 9 : conduite (saisie manuelle) */}
       {CONDUITE_LABELS.map((label, i) => {
@@ -211,20 +227,20 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
       <Cell col="6 / 8" row="6 / 10" className="cell--no-border" />
 
       {/* Travail de l'élève */}
-      <Cell col="8" row="3 / 6"><span>Moyenne</span>-<span>{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc1Label}</span></Cell>
-      <Cell col="9" row="3 / 6" className="cell--bold">{fixIt2(average1)}</Cell>
+      <Cell col="8" row="3 / 4">Moyenne&nbsp;&nbsp;{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc1Label}</Cell>
+      <Cell col="9" row="3 / 4" className="cell--bold">{fixIt2(average1)}</Cell>
 
-      <Cell col="8" row="6"><span>Moyenne</span>-<span>{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc2Label}</span></Cell>
-      <Cell col="9" row="6" className="cell--bold">{fixIt2(average2)}</Cell>
+      <Cell col="8" row="4">Moyenne&nbsp;&nbsp;{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc2Label}</Cell>
+      <Cell col="9" row="4" className="cell--bold">{fixIt2(average2)}</Cell>
 
-      <Cell col="8" row="7">Moyenne du Trimestre</Cell>
-      <Cell col="9" row="7" className="cell--bold">{fixIt2(average)}</Cell>
+      <Cell col="8" row="5">Moyenne du Trimestre</Cell>
+      <Cell col="9" row="5" className="cell--bold">{fixIt2(average)}</Cell>
 
-      <Cell col="8" row="8">Rang trimestriel</Cell>
-      <Cell col="9" row="8" className="cell--bold">{ranking}</Cell>
+      <Cell col="8" row="6">Rang trimestriel</Cell>
+      <Cell col="9" row="6" className="cell--bold">{ranking}</Cell>
 
-      <Cell col="8" row="9" className="cell--no-border-bottom">Tableau d'honneur</Cell>
-      <Cell col="9" row="9" className="cell--bold cell--no-border-bottom">{isHonorRoll ? "OUI" : "NON"}</Cell>
+      <Cell col="8" row="7" className="cell--no-border-bottom">Tableau d'honneur</Cell>
+      <Cell col="9" row="7" className="cell--bold cell--no-border-bottom">{isHonorRoll ? "OUI" : "NON"}</Cell>
 
       {/* Visa parent / Appréciation */}
       <Cell col="1 / 6" row="10" className="cell--bold">VISA ET NOM(S) DU PARENT</Cell>
@@ -238,8 +254,7 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
         N.B.: Il n'est délivré qu'un seul exemplaire de ce bulletin. Cependant, l'élève
         pourra se faire établir une copie certifiée conforme.
       </Cell>
-      <Cell col="6" row="12" className="cell--bold cell--no-border">Fait le</Cell>
-      <Cell col="7 / 10" row="12">{new Date().toLocaleDateString()}</Cell>
+      <Cell col="6 / 10" row="12" className="cell--bold cell--no-border">Fait le {new Date().toLocaleDateString()}</Cell>
       <Cell col="6 / 10" row="13" className="cell--bold cell--no-border-bottom">Le Principal</Cell>
 
       {/* Footer */}
@@ -256,6 +271,8 @@ function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" })
 export default function BulletinComponent({ reportCard }) {
   const trimesterNum = normalizeTrimester(reportCard.trimester);
   const { cc1Label, cc2Label } = TRIMESTER_CONFIG[trimesterNum];
+  const bulletinRef = useRef(null);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const { totalCoef, totalNote } = useMemo(() => {
     return reportCard.noteLines.reduce(
@@ -267,20 +284,82 @@ export default function BulletinComponent({ reportCard }) {
     );
   }, [reportCard.noteLines]);
 
-  return (
-    <div className="bulletin">
-      <BulletinHeader reportCard={reportCard} />
+  const handlePrint = () => {
+    window.print();
+  };
 
-      <div className="body">
-        <DisciplineTable
-          noteLines={reportCard.noteLines}
-          cc1Label={cc1Label}
-          cc2Label={cc2Label}
-          totalCoef={totalCoef}
-          totalNote={totalNote}
-          average={reportCard.average}
-        />
-        <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
+  const handleDownload = async () => {
+    if (!bulletinRef.current) return;
+    setIsDownloading(true);
+    try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+
+      const canvas = await html2canvas(bulletinRef.current, {
+        scale: 2, // meilleure résolution
+        useCORS: true,
+      });
+      const imgData = canvas.toDataURL("image/png");
+
+      // Format A4 portrait en mm
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      // On adapte la hauteur de l'image au ratio de la page A4
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+      if (imgHeight <= pageHeight) {
+        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, imgHeight);
+      } else {
+        // Contenu plus long qu'une page : on découpe sur plusieurs pages
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, pageWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+      }
+
+      const fileName = `bulletin_${reportCard.student ?? "eleve"}_T${trimesterNum}.pdf`.replace(/\s+/g, "_");
+      pdf.save(fileName);
+    } catch (error) {
+      console.error("Erreur lors de la génération du PDF :", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <div className="bulletin-wrapper">
+      <BulletinActions
+        onPrint={handlePrint}
+        onDownload={handleDownload}
+        isDownloading={isDownloading}
+      />
+
+      <div className="bulletin" ref={bulletinRef}>
+        <BulletinHeader reportCard={reportCard} />
+
+        <div className="body">
+          <DisciplineTable
+            noteLines={reportCard.noteLines}
+            cc1Label={cc1Label}
+            cc2Label={cc2Label}
+            totalCoef={totalCoef}
+            totalNote={totalNote}
+            average={reportCard.average}
+          />
+          <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
+        </div>
       </div>
     </div>
   );
