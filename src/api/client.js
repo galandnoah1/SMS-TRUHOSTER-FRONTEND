@@ -157,7 +157,7 @@ export const noteApi = {
 // ============================================
 export const reportCardApi = {
   // POST /api/v1/reportcards/generate - Générer les bulletins d'une classe
-  generateReportCards: (data) => api.post("/api/v1/reportcards/generate", data),
+  generateReportCards: (classroomId, trimester) => api.post(`/api/v1/reportcards/generate?classroomId=${classroomId}&trimester=${trimester}`),
 
   // GET /api/v1/reportcards/{id} - Récupérer un bulletin par son id
   getReportCard: (id) => api.get(`/api/v1/reportcards/${id}`),
