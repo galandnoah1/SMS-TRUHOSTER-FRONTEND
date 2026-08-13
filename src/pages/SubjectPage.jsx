@@ -52,8 +52,8 @@ export default function SubjectPage() {
     try {
       const response = await subjectApi.getSubjects();
       const data = response.data;
-      if (data.success) {
-        setSubjects(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setSubjects(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -66,7 +66,7 @@ export default function SubjectPage() {
   const fetchClasses = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      setClasses(response.data.data);
+      setClasses(response.data);
     } catch (error) {
       setErrors((e) => [...e, error.message]);
     }
@@ -82,8 +82,8 @@ export default function SubjectPage() {
       const response = await subjectApi.getClassroomSubjects(classroomId);
       // GET /api/v1/subjects/classroom/{classroomId}
       const data = response.data;
-      if (data.success) {
-        setClassSubjects(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassSubjects(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -104,7 +104,7 @@ export default function SubjectPage() {
     try {
       const response = await subjectApi.postSubject(subjectForm);
       const data = response.data;
-      if (data.success) {
+      if (response.status >= 200 && response.status <= 201) {
         await fetchSubjects();
         setModal(false);
         setSubjectForm({ name: "", section: "", subjectGroup: "" });
@@ -126,13 +126,15 @@ export default function SubjectPage() {
       return;
     }
 
+
+
     try {
       const response = await subjectApi.addCoefficient(coefficientForm);
       const data = response.data;
-      if (data.success) {
+      if (response.status >= 200 && response.status <= 201) {
         await fetchClassSubjects(selectedClassId);
         setModal(false);
-        setCoefficientForm({ value: "", subjectId: "", classroomId: "" });
+        setCoefficientForm({ coefficient: "", subjectId: "", classroomId: "" });
         setErrors([]);
       } else {
         setErrors([data.message || "Erreur lors de l'association"]);
@@ -232,50 +234,14 @@ export default function SubjectPage() {
               setCoefficientForm({ value: "", subjectId: "", classroomId: "" });
             }}
           >
-            <span>🔗 Associer à une classe</span>
+            <BookPlus size={15} />
+            <span>Associer à une classe</span>
           </button>
         </div>
       </header>
 
       <main>
-        <div className="card">
-          <div className="card-header">
-            <div className="card-title">Matières disponibles</div>
-          </div>
 
-          <div className="table-wrap">
-            {subjects.length === 0 ? (
-              <EmptyState
-                icon={Layers}
-                title="Aucune matière"
-                sub="Aucune matière n'a été créée"
-              />
-            ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Nom</th>
-                    <th>Section</th>
-                    <th>Groupe</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {subjects.map((subject, index) => (
-                    <tr key={subject.id}>
-                      <td>{index + 1}</td>
-                      <td>
-                        <span style={{ fontWeight: 600 }}>{subject.name}</span>
-                      </td>
-                      <td>{subject.section}</td>
-                      <td>{subject.subjectGroup}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
 
         <div className="card" style={{ flex: 1 }}>
           <div className="card-header">
@@ -284,7 +250,7 @@ export default function SubjectPage() {
 
           <div className="card-body">
             <div className="toolbar" style={{ marginBottom: "15px" }}>
-              <div className="form-group" style={{ flex: 1 }}>
+              <div className="form-group">
                 <label className="form-label">Sélectionner une classe</label>
                 <select
                   className="form-control"
@@ -294,7 +260,7 @@ export default function SubjectPage() {
                     fetchClassSubjects(e.target.value);
                   }}
                 >
-                  <option value="">-- Choisir une classe --</option>
+                  <option value="">Choisir une classe</option>
                   {classes.map((classe) => (
                     <option key={classe.id} value={classe.id}>
                       {classe.name}
@@ -334,14 +300,14 @@ export default function SubjectPage() {
                         </td>
                         <td>
                           <span className="badge badge-primary">
-                            Coef. {subject.coefficient}
+                            {subject.coefficient}
                           </span>
                         </td>
                         <td>
-                          <div style={{ 
-                            display: "flex", 
-                            justifyContent: "center", 
-                            gap: "10px" 
+                          <div style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: "10px"
                           }}>
                             <button
                               className="btn small secondary"
@@ -400,7 +366,7 @@ export default function SubjectPage() {
           {errors.length > 0 && (
             <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
               {errors.map((error, index) => (
-                <div key={index}>• {error}</div>
+                <div key={index}>{error}</div>
               ))}
             </div>
           )}
@@ -476,7 +442,7 @@ export default function SubjectPage() {
               Annuler
             </button>
             <button className="btn primary" onClick={addCoefficient}>
-              <span>🔗 Associer</span>
+              <span>Associer</span>
             </button>
           </>
         }
@@ -527,13 +493,10 @@ export default function SubjectPage() {
           <div className="form-group">
             <label className="form-label">Coefficient *</label>
             <input
-              type="number"
+              type="text"
               className="form-control"
-              placeholder="Ex: 4, 3, 2..."
               value={coefficientForm.value}
               onChange={(e) => setCoefficientForm({ ...coefficientForm, value: e.target.value })}
-              min="1"
-              step="0.5"
             />
           </div>
 
@@ -586,9 +549,9 @@ export default function SubjectPage() {
               type="number"
               className="form-control"
               value={editingSubject?.coefficient || ""}
-              onChange={(e) => setEditingSubject({ 
-                ...editingSubject, 
-                coefficient: e.target.value 
+              onChange={(e) => setEditingSubject({
+                ...editingSubject,
+                coefficient: e.target.value
               })}
               min="1"
               step="0.5"

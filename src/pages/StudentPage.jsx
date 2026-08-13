@@ -40,7 +40,7 @@ export default function StudentPage() {
   const fetchClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      setClasses(response.data.data);
+      setClasses(response.data);
     } catch (error) {
       setErrors((e) => [...e, error.message]);
     }
@@ -53,11 +53,11 @@ export default function StudentPage() {
       return;
     }
     try {
-      const response = await studentApi.getClassStudents(classroomId);
+      const response = await studentApi.getStudentsByClassroom(classroomId);
       // GET /api/v1/students/classroom/{classroomId}
       const data = response.data;
-      if (data.success) {
-        setClassStudents(data.data);
+      if (response.status >= 200 && response.status <= 201) {
+        setClassStudents(data);
       } else {
         setErrors(err => [...err, data]);
       }
@@ -86,7 +86,7 @@ export default function StudentPage() {
       const response = await studentApi.postStudent(payload);
       const data = response.data;
 
-      if (data.success) {
+      if (response.status >= 200) {
         await fetchClassStudents(selectedClassId);
         setModal(false);
         setForm({ firstname: "", lastname: "", isRepeating: false, classroomId: "" });
@@ -212,8 +212,8 @@ export default function StudentPage() {
         <div>
           <h1 className="page-title">Gestion des élèves</h1>
           <div className="page-sub">
-            {selectedClassId 
-              ? `${classStudents.length} élève(s) dans cette classe` 
+            {selectedClassId
+              ? `${classStudents.length} élève(s) dans cette classe`
               : "Sélectionnez une classe"}
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function StudentPage() {
       <main className="card">
         <div className="card-body" style={{ paddingBottom: 0 }}>
           <div className="toolbar" style={{ marginBottom: "15px" }}>
-            <div className="form-group" style={{ flex: 1 }}>
+            <div className="form-group">
               <label className="form-label">Sélectionner une classe</label>
               <select
                 className="form-control"
@@ -237,7 +237,7 @@ export default function StudentPage() {
                   fetchClassStudents(e.target.value);
                 }}
               >
-                <option value="">-- Choisir une classe --</option>
+                <option value=""> Choisir une classe</option>
                 {classes.map((classe) => (
                   <option key={classe.id} value={classe.id}>
                     {classe.name}

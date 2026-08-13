@@ -189,8 +189,8 @@ export default function TeacherPage() {
         <div>
           <h1 className="page-title">Gestion des enseignants</h1>
           <div className="page-sub">
-            {selectedClassId 
-              ? `${classTeachers.length} enseignant(s) dans cette classe` 
+            {selectedClassId
+              ? `${classTeachers.length} enseignant(s) dans cette classe`
               : "Sélectionnez une classe"}
           </div>
         </div>
@@ -216,7 +216,7 @@ export default function TeacherPage() {
 
           <div className="card-body" style={{ paddingBottom: 0 }}>
             <div className="toolbar" style={{ marginBottom: "15px" }}>
-              <div className="form-group" style={{ flex: 1 }}>
+              <div className="form-group">
                 <label className="form-label">Sélectionner une classe</label>
                 <select
                   className="form-control"
@@ -226,7 +226,7 @@ export default function TeacherPage() {
                     getClassTeachers(e.target.value);
                   }}
                 >
-                  <option value="">-- Choisir une classe --</option>
+                  <option value="">Choisir une classe</option>
                   {classrooms.map((classroom) => (
                     <option key={classroom.id} value={classroom.id}>
                       {classroom.name}

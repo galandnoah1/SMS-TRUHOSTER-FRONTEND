@@ -2,171 +2,177 @@
 import axios from "axios";
 
 export const api = axios.create({
-    baseURL: "http://localhost:8080",
-    withCredentials: true,
-    headers: {
-        "Content-Type": "application/json"
-    },
-    timeout: 15000
+  baseURL: "http://localhost:8084",
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  timeout: 15000,
 });
 
 // ============================================
 // CLASSROOMS API
 // ============================================
 export const classroomApi = {
-    // GET /api/v1/classrooms/{id} - Récupérer une classe par son id
-    getClassroom: (id) => api.get(`/api/v1/classrooms/${id}`),
-    
-    // PUT /api/v1/classrooms/{id} - Mettre à jour une classe
-    updateClassroom: (id, data) => api.put(`/api/v1/classrooms/${id}`, data),
-    
-    // DELETE /api/v1/classrooms/{id} - Supprimer une classe
-    deleteClassroom: (id) => api.delete(`/api/v1/classrooms/${id}`),
-    
-    // GET /api/v1/classrooms - Lister toutes les classes
-    getClassrooms: () => api.get("/api/v1/classrooms"),
-    
-    // POST /api/v1/classrooms - Créer une classe
-    postClassroom: (data) => api.post("/api/v1/classrooms", data),
-    
-    // GET /api/v1/classrooms/section/{section} - Lister les classes par section
-    getClassroomsBySection: (section) => api.get(`/api/v1/classrooms/section/${section}`),
+  // GET /api/v1/classrooms/{id} - Récupérer une classe par son id
+  getClassroom: (id) => api.get(`/api/v1/classrooms/${id}`),
+
+  // PUT /api/v1/classrooms/{id} - Mettre à jour une classe
+  updateClassroom: (id, data) => api.put(`/api/v1/classrooms/${id}`, data),
+
+  // DELETE /api/v1/classrooms/{id} - Supprimer une classe
+  deleteClassroom: (id) => api.delete(`/api/v1/classrooms/${id}`),
+
+  // GET /api/v1/classrooms - Lister toutes les classes
+  getClassrooms: () => api.get("/api/v1/classrooms"),
+
+  // POST /api/v1/classrooms - Créer une classe
+  postClassroom: (data) => api.post("/api/v1/classrooms", data),
+
+  // GET /api/v1/classrooms/section/{section} - Lister les classes par section
+  getClassroomsBySection: (section) =>
+    api.get(`/api/v1/classrooms/section/${section}`),
 };
 
 // ============================================
 // STUDENTS API
 // ============================================
 export const studentApi = {
-    // GET /api/v1/students/{id} - Récupérer un étudiant par son id
-    getStudent: (id) => api.get(`/api/v1/students/${id}`),
-    
-    // PUT /api/v1/students/{id} - Mettre à jour un étudiant
-    updateStudent: (id, data) => api.put(`/api/v1/students/${id}`, data),
-    
-    // DELETE /api/v1/students/{id} - Supprimer un étudiant
-    deleteStudent: (id) => api.delete(`/api/v1/students/${id}`),
-    
-    // GET /api/v1/students - Lister tous les étudiants
-    getStudents: () => api.get("/api/v1/students"),
-    
-    // POST /api/v1/students - Créer un étudiant
-    postStudent: (data) => api.post("/api/v1/students", data),
-    
-    // GET /api/v1/students/classroom/{classroomId} - Lister les étudiants par classe
-    getStudentsByClassroom: (classroomId) => api.get(`/api/v1/students/classroom/${classroomId}`),
+  // GET /api/v1/students/{id} - Récupérer un étudiant par son id
+  getStudent: (id) => api.get(`/api/v1/students/${id}`),
+
+  // PUT /api/v1/students/{id} - Mettre à jour un étudiant
+  updateStudent: (id, data) => api.put(`/api/v1/students/${id}`, data),
+
+  // DELETE /api/v1/students/{id} - Supprimer un étudiant
+  deleteStudent: (id) => api.delete(`/api/v1/students/${id}`),
+
+  // GET /api/v1/students - Lister tous les étudiants
+  getStudents: () => api.get("/api/v1/students"),
+
+  // POST /api/v1/students - Créer un étudiant
+  postStudent: (data) => api.post("/api/v1/students", data),
+
+  // GET /api/v1/students/classroom/{classroomId} - Lister les étudiants par classe
+  getStudentsByClassroom: (classroomId) =>
+    api.get(`/api/v1/students/classroom/${classroomId}`),
 };
 
 // ============================================
 // SUBJECTS API
 // ============================================
 export const subjectApi = {
-    // GET /api/v1/subjects/{id} - Récupérer une matière par son id
-    getSubject: (id) => api.get(`/api/v1/subjects/${id}`),
-    
-    // PUT /api/v1/subjects/{id} - Mettre à jour une matière
-    updateSubject: (id, data) => api.put(`/api/v1/subjects/${id}`, data),
-    
-    // DELETE /api/v1/subjects/{id} - Supprimer une matière
-    deleteSubject: (id) => api.delete(`/api/v1/subjects/${id}`),
-    
-    // GET /api/v1/subjects - Lister toutes les matières
-    getSubjects: () => api.get("/api/v1/subjects"),
-    
-    // POST /api/v1/subjects - Créer une matière
-    postSubject: (data) => api.post("/api/v1/subjects", data),
-    
-    // POST /api/v1/subjects/coefficients - Associer une matière à une classe
-    addCoefficient: (data) => api.post("/api/v1/subjects/coefficients", data),
-    
-    // PATCH /api/v1/subjects/coefficients/{id} - Modifier le coefficient
-    updateCoefficient: (id, data) => api.patch(`/api/v1/subjects/coefficients/${id}`, data),
-    
-    // GET /api/v1/subjects/section/{section} - Lister les matières par section
-    getSubjectsBySection: (section) => api.get(`/api/v1/subjects/section/${section}`),
-    
-    // GET /api/v1/subjects/classroom/{classroomId} - Lister les matières d'une classe
-    getClassroomSubjects: (classroomId) => api.get(`/api/v1/subjects/classroom/${classroomId}`),
+  // GET /api/v1/subjects/{id} - Récupérer une matière par son id
+  getSubject: (id) => api.get(`/api/v1/subjects/${id}`),
+
+  // PUT /api/v1/subjects/{id} - Mettre à jour une matière
+  updateSubject: (id, data) => api.put(`/api/v1/subjects/${id}`, data),
+
+  // DELETE /api/v1/subjects/{id} - Supprimer une matière
+  deleteSubject: (id) => api.delete(`/api/v1/subjects/${id}`),
+
+  // GET /api/v1/subjects - Lister toutes les matières
+  getSubjects: () => api.get("/api/v1/subjects"),
+
+  // POST /api/v1/subjects - Créer une matière
+  postSubject: (data) => api.post("/api/v1/subjects", data),
+
+  // POST /api/v1/subjects/coefficients - Associer une matière à une classe
+  addCoefficient: (data) => api.post("/api/v1/subjects/coefficients", data),
+
+  // PATCH /api/v1/subjects/coefficients/{id} - Modifier le coefficient
+  updateCoefficient: (id, data) =>
+    api.patch(`/api/v1/subjects/coefficients/${id}`, data),
+
+  // GET /api/v1/subjects/section/{section} - Lister les matières par section
+  getSubjectsBySection: (section) =>
+    api.get(`/api/v1/subjects/section/${section}`),
+
+  // GET /api/v1/subjects/classroom/{classroomId} - Lister les matières d'une classe
+  getClassroomSubjects: (classroomId) =>
+    api.get(`/api/v1/subjects/classroom/${classroomId}`),
 };
 
 // ============================================
 // TEACHERS API
 // ============================================
 export const teacherApi = {
-    // GET /api/v1/teachers/{id} - Récupérer un professeur par son id
-    getTeacher: (id) => api.get(`/api/v1/teachers/${id}`),
-    
-    // PUT /api/v1/teachers/{id} - Mettre à jour un professeur
-    updateTeacher: (id, data) => api.put(`/api/v1/teachers/${id}`, data),
-    
-    // DELETE /api/v1/teachers/{id} - Supprimer un professeur
-    deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`),
-    
-    // GET /api/v1/teachers - Lister tous les professeurs
-    getTeachers: () => api.get("/api/v1/teachers"),
-    
-    // POST /api/v1/teachers - Créer un professeur
-    addTeacher: (data) => api.post("/api/v1/teachers", data),
-    
-    // GET /api/v1/teachers/classroom/{classroomId} - Lister les professeurs d'une classe
-    getClassTeachers: (classroomId) => api.get(`/api/v1/teachers/classroom/${classroomId}`),
-    
-    // POST /api/v1/teachers/affectations - Affecter un professeur (de la doc)
-    addAffectation: (data) => api.post("/api/v1/teachers/affectations", data),
-    
-    // DELETE /api/v1/teachers/affectations/{id} - Supprimer une affectation (de la doc)
-    deleteAffectation: (id) => api.delete(`/api/v1/teachers/affectations/${id}`),
+  // GET /api/v1/teachers/{id} - Récupérer un professeur par son id
+  getTeacher: (id) => api.get(`/api/v1/teachers/${id}`),
+
+  // PUT /api/v1/teachers/{id} - Mettre à jour un professeur
+  updateTeacher: (id, data) => api.put(`/api/v1/teachers/${id}`, data),
+
+  // DELETE /api/v1/teachers/{id} - Supprimer un professeur
+  deleteTeacher: (id) => api.delete(`/api/v1/teachers/${id}`),
+
+  // GET /api/v1/teachers - Lister tous les professeurs
+  getTeachers: () => api.get("/api/v1/teachers"),
+
+  // POST /api/v1/teachers - Créer un professeur
+  addTeacher: (data) => api.post("/api/v1/teachers", data),
+
+  // GET /api/v1/teachers/classroom/{classroomId} - Lister les professeurs d'une classe
+  getClassTeachers: (classroomId) =>
+    api.get(`/api/v1/teachers/classroom/${classroomId}`),
+
+  // POST /api/v1/teachers/affectations - Affecter un professeur (de la doc)
+  addAffectation: (data) => api.post("/api/v1/teachers/affectations", data),
+
+  // DELETE /api/v1/teachers/affectations/{id} - Supprimer une affectation (de la doc)
+  deleteAffectation: (id) => api.delete(`/api/v1/teachers/affectations/${id}`),
 };
 
 // ============================================
 // NOTES API
 // ============================================
 export const noteApi = {
-    // GET /api/v1/notes/{id} - Récupérer une note par son id
-    getNote: (id) => api.get(`/api/v1/notes/${id}`),
-    
-    // PUT /api/v1/notes/{id} - Modifier une note
-    updateNote: (id, data) => api.put(`/api/v1/notes/${id}`, data),
-    
-    // DELETE /api/v1/notes/{id} - Supprimer une note
-    deleteNote: (id) => api.delete(`/api/v1/notes/${id}`),
-    
-    // GET /api/v1/notes - Lister toutes les notes
-    getNotes: () => api.get("/api/v1/notes"),
-    
-    // POST /api/v1/notes - Enregistrer une note
-    addNote: (data) => api.post("/api/v1/notes", data),
-    
-    // POST /api/v1/notes/bulk - Enregistrer plusieurs notes en masse
-    addBulkNotes: (data) => api.post("/api/v1/notes/bulk", data),
-    
-    // GET /api/v1/notes/search - Lister les notes par classe, matière et évaluation
-    searchNotes: (params) => api.get("/api/v1/notes/search", { params }),
+  // GET /api/v1/notes/{id} - Récupérer une note par son id
+  getNote: (id) => api.get(`/api/v1/notes/${id}`),
+
+  // PUT /api/v1/notes/{id} - Modifier une note
+  updateNote: (id, data) => api.put(`/api/v1/notes/${id}`, data),
+
+  // DELETE /api/v1/notes/{id} - Supprimer une note
+  deleteNote: (id) => api.delete(`/api/v1/notes/${id}`),
+
+  // GET /api/v1/notes - Lister toutes les notes
+  getNotes: () => api.get("/api/v1/notes"),
+
+  // POST /api/v1/notes - Enregistrer une note
+  addNote: (data) => api.post("/api/v1/notes", data),
+
+  // POST /api/v1/notes/bulk - Enregistrer plusieurs notes en masse
+  addBulkNotes: (data) => api.post("/api/v1/notes/bulk", data),
+
+  // GET /api/v1/notes/search - Lister les notes par classe, matière et évaluation
+  searchNotes: (params) => api.get("/api/v1/notes/search", { params }),
 };
 
 // ============================================
 // REPORT CARDS API
 // ============================================
 export const reportCardApi = {
-    // POST /api/v1/reportcards/generate - Générer les bulletins d'une classe
-    generateReportCards: (data) => api.post("/api/v1/reportcards/generate", data),
-    
-    // GET /api/v1/reportcards/{id} - Récupérer un bulletin par son id
-    getReportCard: (id) => api.get(`/api/v1/reportcards/${id}`),
-    
-    // GET /api/v1/reportcards/student/{studentId}/trimester/{trimester} - Récupérer le bulletin d'un élève par trimestre
-    getStudentReportCard: (studentId, trimester) => 
-        api.get(`/api/v1/reportcards/student/${studentId}/trimester/${trimester}`),
+  // POST /api/v1/reportcards/generate - Générer les bulletins d'une classe
+  generateReportCards: (data) => api.post("/api/v1/reportcards/generate", data),
+
+  // GET /api/v1/reportcards/{id} - Récupérer un bulletin par son id
+  getReportCard: (id) => api.get(`/api/v1/reportcards/${id}`),
+
+  // GET /api/v1/reportcards/student/{studentId}/trimester/{trimester} - Récupérer le bulletin d'un élève par trimestre
+  getStudentReportCard: (studentId, trimester) =>
+    api.get(`/api/v1/reportcards/student/${studentId}/trimester/${trimester}`),
 };
 
 // ============================================
 // EXPORT PAR DÉFAUT
 // ============================================
 export default {
-    api,
-     classroomApi,
-    studentApi,
-    subjectApi,
-    teacherApi,
-    noteApi,
-    reportCardApi,
+  api,
+  classroomApi,
+  studentApi,
+  subjectApi,
+  teacherApi,
+  noteApi,
+  reportCardApi,
 };

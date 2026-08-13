@@ -9,7 +9,7 @@ import { classroomApi } from "../api/client";
 const ENUMS = {
   SECTIONS: ["ANGLOPHONE", "FRANCOPHONE"],
   LEVELS: [
-    "TERMINALE", "PREMIERE", "SECONDE", "TROISIEME", 
+    "TERMINALE", "PREMIERE", "SECONDE", "TROISIEME",
     "QUATRIEME", "CINQUIEME", "SIXIEME",
     "FORM1", "FORM2", "FORM3", "FORM4", "FORM5",
     "LOWERSIXTH", "UPPERSIXTH"
@@ -27,18 +27,18 @@ export default function ClassePage() {
 
   // Structure du formulaire avec les valeurs d'énumération
   const [classForm, setClassForm] = useState({
-    section: "",
-    level: "",
-    repartition: "",
-    lv2: "",
-    speciality: "",
+    section: null,
+    level: null,
+    repartition: null,
+    lv2: null,
+    speciality: null,
   });
 
   // Récupérer toutes les classes
   const fetchClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      setClasses(response.data.data);
+      setClasses(response.data);
     } catch (error) {
       setErrors((e) => [...e, error.message]);
     }
@@ -55,7 +55,7 @@ export default function ClassePage() {
 
       const response = await classroomApi.postClassroom(classForm);
 
-      if (response.data.success) {
+      if (response.status >= 200) {
         await fetchClassrooms();
         setModal(false);
         // Réinitialiser le formulaire
@@ -92,7 +92,7 @@ export default function ClassePage() {
   }, []);
 
   // Filtrage des classes par section
-  const filteredClasses = section_ 
+  const filteredClasses = section_
     ? classes.filter((classe) => classe.section.toLowerCase() === section_.toLowerCase())
     : classes;
 
@@ -124,14 +124,13 @@ export default function ClassePage() {
               >
                 <span>Toutes</span>
               </button>
-              
+
               {/* Boutons pour filtrer par section */}
               {ENUMS.SECTIONS.map((section) => (
                 <button
                   key={section}
-                  className={`btn small${
-                    section_.toLowerCase() === section.toLowerCase() ? " active" : ""
-                  } ${section.toLowerCase() === "anglophone" ? " anglophone" : " francophone"}`}
+                  className={`btn small${section_.toLowerCase() === section.toLowerCase() ? " active" : ""
+                    } ${section.toLowerCase() === "anglophone" ? " anglophone" : " francophone"}`}
                   onClick={() => setSection(section.toLowerCase())}
                 >
                   <span>{section.toLowerCase()}</span>

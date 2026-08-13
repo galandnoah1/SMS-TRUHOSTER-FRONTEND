@@ -1,12 +1,12 @@
 // SchoolFeePage.jsx
 import { useEffect, useMemo, useState } from "react";
 import { Wallet, Edit3, Save, CircleCheck, CircleDollarSign } from "lucide-react";
-import { classroomApi} from "../api/client";
+import { classroomApi } from "../api/client";
 import EmptyState from "../components/EmptyState";
 import Modal from "../components/Modal";
 import "./SchoolFeePage.css";
 
- function SchoolFeePage() {
+function SchoolFeePage() {
   const [tab, setTab] = useState("config"); // "config" | "suivi"
 
   /* ---------- Data commune ---------- */
@@ -39,35 +39,17 @@ import "./SchoolFeePage.css";
   const fetchClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      setClasses(response.data.data);
+      setClasses(response.data);
     } catch (error) {
       setErrors((e) => [...e, error.message]);
     }
   };
 
-  const fetchAcademicYears = async () => {
-    try {
-      const response = await getAcademicyears();
-      setAcademicyears(response.data);
-      const current = response.data.find((y) => y.current) || response.data[0];
-      if (current) setSuiviYearId(current.id);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
 
-  const fetchStudentsForSuivi = async (classId) => {
-    try {
-      const response = await classroomApi.getStudents(classId);
-      setStudents(response.data);
-    } catch (error) {
-      setErrors((e) => [...e, error.message]);
-    }
-  };
+
 
   useEffect(() => {
     fetchClassrooms();
-    fetchAcademicYears();
   }, []);
 
   useEffect(() => {

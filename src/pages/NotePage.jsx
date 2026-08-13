@@ -271,8 +271,8 @@ export default function NotePage() {
 
   // Mettre à jour une note dans le bulk
   const updateBulkNote = (studentId, value) => {
-    setBulkNotes(prev => 
-      prev.map(n => 
+    setBulkNotes(prev =>
+      prev.map(n =>
         n.studentId === studentId ? { ...n, note: value } : n
       )
     );
@@ -317,7 +317,8 @@ export default function NotePage() {
               openBulkModal(filters.classroomId);
             }}
           >
-            <span>📥 Saisie en masse</span>
+            <PlusCircleIcon size={18} />
+            <span> Saisie en masse</span>
           </button>
         </div>
       </header>
