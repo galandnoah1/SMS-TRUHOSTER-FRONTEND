@@ -263,9 +263,11 @@ export default function BulletinPage() {
                         }} className="btn">
 
 
-                          <Printer size={15} />
-                          <span>Imprimer</span>
+                          
+                          <span>Consulter</span>
                          </button>
+
+                         
                        
                       </td>
                     </tr>

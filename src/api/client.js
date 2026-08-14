@@ -167,6 +167,31 @@ export const reportCardApi = {
     api.get(`/api/v1/reportcards/student/${studentId}/trimester/${trimester}`),
 };
 
+export const printHistoryApi = {
+  // POST /api/v1/print-history/reportcards/{reportCardId}/print - Enregistrer l'impression d'un bulletin
+  printReportCard: (reportCardId) =>
+    api.post(`/api/v1/print-history/reportcards/${reportCardId}/print`),
+
+  // POST /api/v1/print-history/reportcards/{reportCardId}/download - Enregistrer le téléchargement d'un bulletin
+  downloadReportCard: (reportCardId) =>
+    api.post(`/api/v1/print-history/reportcards/${reportCardId}/download`),
+
+  // GET /api/v1/print-history - Récupérer tout l'historique (générations + impressions + téléchargements)
+  getAllHistory: () => api.get(`/api/v1/print-history`),
+
+  // GET /api/v1/print-history/classroom/{classroomId}/trimester/{trimester} - Historique d'une classe par trimestre
+  getHistoryByClassroomAndTrimester: (classroomId, trimester) =>
+    api.get(`/api/v1/print-history/classroom/${classroomId}/trimester/${trimester}`),
+
+  // GET /api/v1/print-history/search?start=&end= - Filtrer l'historique par plage de dates (ISO)
+  searchHistoryByDateRange: (start, end) =>
+    api.get(`/api/v1/print-history/search?start=${start}&end=${end}`),
+
+  // GET /api/v1/print-history/classroom/{classroomId}/trimester/{trimester}/total?action= - Total cumulé (PRINTED ou DOWNLOADED)
+  getTotalByClassroomTrimesterAndAction: (classroomId, trimester, action) =>
+    api.get(`/api/v1/print-history/classroom/${classroomId}/trimester/${trimester}/total?action=${action}`),
+};
+
 // ============================================
 // EXPORT PAR DÉFAUT
 // ============================================
@@ -178,4 +203,5 @@ export default {
   teacherApi,
   noteApi,
   reportCardApi,
+  printHistoryApi
 };
