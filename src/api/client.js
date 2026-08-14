@@ -192,6 +192,40 @@ export const printHistoryApi = {
     api.get(`/api/v1/print-history/classroom/${classroomId}/trimester/${trimester}/total?action=${action}`),
 };
 
+export const schoolFeeApi = {
+  // POST /api/v1/school-fees - Créer une grille de frais
+  createSchoolFee: (data) => api.post(`/api/v1/school-fees`, data),
+
+  // PUT /api/v1/school-fees/{id} - Mettre à jour une grille de frais
+  updateSchoolFee: (id, data) => api.put(`/api/v1/school-fees/${id}`, data),
+
+  // GET /api/v1/school-fees/{id} - Récupérer une grille de frais par son id
+  getSchoolFee: (id) => api.get(`/api/v1/school-fees/${id}`),
+
+  // GET /api/v1/school-fees - Lister toutes les grilles de frais
+  getSchoolFees: () => api.get(`/api/v1/school-fees`),
+
+  // GET /api/v1/school-fees/classroom/{classroomId} - Récupérer la grille de frais d'une classe
+  getSchoolFeeByClassroom: (classroomId) =>
+    api.get(`/api/v1/school-fees/classroom/${classroomId}`),
+
+  // DELETE /api/v1/school-fees/{id} - Supprimer une grille de frais
+  deleteSchoolFee: (id) => api.delete(`/api/v1/school-fees/${id}`),
+};
+
+export const paymentApi = {
+  // POST /api/v1/payments - Enregistrer un paiement
+  createPayment: (data) => api.post(`/api/v1/payments`, data),
+
+  // GET /api/v1/payments/student/{studentId} - Lister les paiements d'un élève
+  getPaymentsByStudent: (studentId) =>
+    api.get(`/api/v1/payments/student/${studentId}`),
+
+  // GET /api/v1/payments/student/{studentId}/summary - Résumé financier d'un élève
+  getPaymentSummary: (studentId) =>
+    api.get(`/api/v1/payments/student/${studentId}/summary`),
+};
+
 // ============================================
 // EXPORT PAR DÉFAUT
 // ============================================
@@ -203,5 +237,7 @@ export default {
   teacherApi,
   noteApi,
   reportCardApi,
-  printHistoryApi
+  printHistoryApi,
+  paymentApi,
+  schoolFeeApi
 };
