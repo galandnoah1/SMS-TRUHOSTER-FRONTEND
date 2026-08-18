@@ -328,10 +328,7 @@ export default function NotePage() {
             <span>Affichage de notes</span>
           </button>
 
-          <button className="btn primary" onClick={() => setModal(true)}>
-            <PlusCircleIcon size={18} />
-            <span>Saisie de note</span>
-          </button>
+        
 
           <button
             className="btn primary"
@@ -340,7 +337,7 @@ export default function NotePage() {
             }}
           >
             <PlusCircleIcon size={18} />
-            <span> Saisie en masse</span>
+            <span> Saisie de note</span>
           </button>
         </div>
       </header>

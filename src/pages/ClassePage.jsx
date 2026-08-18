@@ -153,7 +153,7 @@ export default function ClassePage() {
                     <th>Classe</th>
                     <th>Section</th>
                     <th>Effectif</th>
-                    <th>Action</th>
+                   
                   </tr>
                 </thead>
 
@@ -173,14 +173,7 @@ export default function ClassePage() {
                           {classe.size || classe.studentCount || 0}
                         </div>
                       </td>
-                      <td>
-                        <Trash
-                          size={15}
-                          color="red"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => deleteClassroom(classe.id)}
-                        />
-                      </td>
+                    
                     </tr>
                   ))}
                 </tbody>

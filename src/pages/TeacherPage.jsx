@@ -24,14 +24,14 @@ export default function TeacherPage() {
     phone: "",
     sex: "M",
     classroomId: null,
-    subjectId: null
+    subjectId: null,
   });
 
   // Formulaire d'affectation
   const [affectForm, setAffectForm] = useState({
     teacherId: "",
     classroomId: "",
-    subjectId: ""
+    subjectId: "",
   });
 
   // Récupérer les matières
@@ -42,7 +42,7 @@ export default function TeacherPage() {
       if (response.status >= 200 && response.status <= 201) {
         setSubjects(data);
       } else {
-        setErrors(err => [...err, data]);
+        setErrors((err) => [...err, data]);
       }
     } catch (error) {
       console.log(error.message);
@@ -57,7 +57,7 @@ export default function TeacherPage() {
       if (response.status >= 200 && response.status <= 201) {
         setClassrooms(data);
       } else {
-        setErrors(err => [...err, data]);
+        setErrors((err) => [...err, data]);
       }
     } catch (error) {
       console.log(error.message);
@@ -76,7 +76,7 @@ export default function TeacherPage() {
       if (response.status >= 200 && response.status <= 201) {
         setClassTeachers(data);
       } else {
-        setErrors(err => [...err, data]);
+        setErrors((err) => [...err, data]);
       }
     } catch (error) {
       console.log(error.message);
@@ -115,7 +115,11 @@ export default function TeacherPage() {
 
   // Affecter un professeur à une classe
   const addAffectation = async () => {
-    if (!affectForm.teacherId || !affectForm.classroomId || !affectForm.subjectId) {
+    if (
+      !affectForm.teacherId ||
+      !affectForm.classroomId ||
+      !affectForm.subjectId
+    ) {
       setErrors(["Veuillez remplir tous les champs"]);
       return;
     }
@@ -145,7 +149,11 @@ export default function TeacherPage() {
 
   // Supprimer une affectation
   const deleteAffectation = async (affectationId) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir retirer ce professeur de cette classe ?")) {
+    if (
+      !window.confirm(
+        "Êtes-vous sûr de vouloir retirer ce professeur de cette classe ?",
+      )
+    ) {
       return;
     }
 
@@ -173,17 +181,23 @@ export default function TeacherPage() {
   };
 
   const handleChange = (field) => (e) => {
-    setForm(f => ({ ...f, [field]: e.target.value }));
+    setForm((f) => ({ ...f, [field]: e.target.value }));
   };
 
   const handleAffectChange = (field) => (e) => {
-    setAffectForm(f => ({ ...f, [field]: e.target.value }));
+    setAffectForm((f) => ({ ...f, [field]: e.target.value }));
   };
 
   useEffect(() => {
     getSubjects();
     getClassrooms();
   }, []);
+
+  // Nom de la classe sélectionnée : les affectations stockent le NOM de la
+  // classe (aff.classroom), pas son id, donc on doit le résoudre ici.
+  const selectedClassroomName = classrooms.find(
+    (c) => String(c.id) === String(selectedClassId),
+  )?.name;
 
   return (
     <div className="subject-page">
@@ -213,7 +227,9 @@ export default function TeacherPage() {
       <main>
         <div className="card">
           <div className="card-header">
-            <p><strong>Enseignants par classe</strong></p>
+            <p>
+              <strong>Enseignants par classe</strong>
+            </p>
           </div>
 
           <div className="card-body" style={{ paddingBottom: 0 }}>
@@ -260,42 +276,39 @@ export default function TeacherPage() {
                     <th>Enseignant</th>
                     <th>Téléphone</th>
                     <th>Matière</th>
-                    <th style={{ textAlign: "center" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {classTeachers.map((teacher, index) => (
-                    <tr key={teacher.id}>
-                      <td>{index + 1}</td>
-                      <td>
-                        <span style={{ fontWeight: 600 }}>{teacher.name}</span>
-                      </td>
-                      <td>{teacher.phone || teacher.contact || "-"}</td>
-                      <td>
-                        {teacher.affectations?.map((aff, idx) => (
-                          <span key={aff.id}>
-                            {aff.subject}
-                            {idx < teacher.affectations.length - 1 ? ", " : ""}
+                  {classTeachers.flatMap((teacher, teacherIndex) => {
+                    // On ne garde que les affectations correspondant à la
+                    // classe actuellement sélectionnée (un enseignant peut
+                    // enseigner plusieurs matières dans d'autres classes,
+                    // on ne veut pas les afficher ici)
+                    const affectationsDansClasse = (
+                      teacher.affectations || []
+                    ).filter((aff) => aff.classroom === selectedClassroomName);
+
+                    // Si l'enseignant n'a aucune affectation dans cette
+                    // classe précise, on affiche quand même une ligne
+                    const affectations =
+                      affectationsDansClasse.length > 0
+                        ? affectationsDansClasse
+                        : [null];
+
+                    return affectations.map((aff) => (
+                      <tr key={aff ? aff.id : `${teacher.id}-no-aff`}>
+                        <td>{teacherIndex + 1}</td>
+                        <td>
+                          <span style={{ fontWeight: 600 }}>
+                            {teacher.name}
                           </span>
-                        ))}
-                      </td>
-                      <td>
-                        <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
-                          {teacher.affectations?.map((aff) => (
-                            <button
-                              key={aff.id}
-                              className="btn small danger"
-                              onClick={() => deleteAffectation(aff.id)}
-                              title="Retirer de cette classe"
-                              style={{ color: "red", border: "1px solid red" }}
-                            >
-                              <Trash size={15} />
-                            </button>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td>{teacher.phone || teacher.contact || "-"}</td>
+                        <td>{aff ? aff.subject : "-"}</td>
+                       
+                      </tr>
+                    ));
+                  })}
                 </tbody>
               </table>
             )}
@@ -313,17 +326,40 @@ export default function TeacherPage() {
             <button className="btn secondary" onClick={onClose}>
               Annuler
             </button>
-            <button className="btn primary" onClick={addTeacher} disabled={submitting}>
-              {submitting ? "Ajout..." : <><UserPlus size={15} /> Ajouter</>}
+            <button
+              className="btn primary"
+              onClick={addTeacher}
+              disabled={submitting}
+            >
+              {submitting ? (
+                "Ajout..."
+              ) : (
+                <>
+                  <UserPlus size={15} /> Ajouter
+                </>
+              )}
             </button>
           </>
         }
       >
         <div>
           {errors.length > 0 && (
-            <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
+            <div
+              className="alert alert-danger"
+              style={{
+                marginBottom: "15px",
+                padding: "10px",
+                background: "#f8d7da",
+                color: "#721c24",
+                borderRadius: "4px",
+              }}
+            >
               {errors.map((error, index) => (
-                <div key={index}>{typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>
+                  {typeof error === "string"
+                    ? error
+                    : error.message || JSON.stringify(error)}
+                </div>
               ))}
             </div>
           )}
@@ -355,7 +391,11 @@ export default function TeacherPage() {
         <div className="form-row">
           <div className="form-group">
             <label className="form-label">Sexe *</label>
-            <select className="form-control" value={form.sex} onChange={handleChange("sex")}>
+            <select
+              className="form-control"
+              value={form.sex}
+              onChange={handleChange("sex")}
+            >
               <option value="M">Masculin (M)</option>
               <option value="F">Féminin (F)</option>
             </select>
@@ -409,17 +449,41 @@ export default function TeacherPage() {
             <button className="btn secondary" onClick={onCloseAffect}>
               Annuler
             </button>
-            <button className="btn primary" onClick={addAffectation} disabled={submitting}>
-              {submitting ? "Affectation..." : <><PlusCircle size={15} /> Affecter</>}
+            <button
+              className="btn primary"
+              onClick={addAffectation}
+              disabled={submitting}
+            >
+              {submitting ? (
+                "Affectation..."
+              ) : (
+                <>
+                  <PlusCircle size={15} /> Affecter
+                </>
+              )}
             </button>
           </>
         }
       >
         <div>
           {errors.length > 0 && (
-            <div className="alert alert-danger" style={{ marginBottom: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}>
+            <div
+              className="alert alert-danger"
+              style={{
+                marginBottom: "15px",
+                padding: "10px",
+                background: "#f8d7da",
+                color: "#721c24",
+                borderRadius: "4px",
+              }}
+            >
               {errors.map((error, index) => (
-                <div key={index}>• {typeof error === 'string' ? error : error.message || JSON.stringify(error)}</div>
+                <div key={index}>
+                  •{" "}
+                  {typeof error === "string"
+                    ? error
+                    : error.message || JSON.stringify(error)}
+                </div>
               ))}
             </div>
           )}

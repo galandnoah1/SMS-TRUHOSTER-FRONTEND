@@ -289,7 +289,7 @@ export default function SubjectPage() {
                     <tr>
                       <th>Matière</th>
                       <th>Coefficient</th>
-                      <th style={{ textAlign: "center" }}>Actions</th>
+                      <th style={{ textAlign: "center" }}>Modifier</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -316,14 +316,7 @@ export default function SubjectPage() {
                             >
                               <Pencil size={15} />
                             </button>
-                            <button
-                              className="btn small danger"
-                              onClick={() => deleteAssociation(subject.id)}
-                              title="Supprimer l'association"
-                              style={{ color: "red", border: "1px solid red" }}
-                            >
-                              <Trash size={15} />
-                            </button>
+                           
                           </div>
                         </td>
                       </tr>
