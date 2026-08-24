@@ -1,209 +1,283 @@
 import { useEffect, useState } from "react";
-import EmptyState from "../components/EmptyState";
-import { Text, EyeIcon } from "lucide-react";
+import { RefreshCw, Printer } from "lucide-react";
+import { classroomApi, reportCardApi } from "../api/client";
+import "./ReportCardPage.css";
 import "./StudentPage.css";
-import {
-  bulletinApi,
-  classroomApi,
-  evaluationApi,
-  noteApi,
-} from "../api/client";
-import BulletinComponent from "../components/BulletinComponent";
-
+import { useNavigate } from "react-router-dom";
 export default function BulletinPage() {
   const [errors, setErrors] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Sélection classe / évaluation
   const [classrooms, setClassrooms] = useState([]);
-  const [classroom, setClassroom] = useState(0);
-  const [evaluations, setEvaluations] = useState([]);
-  const [evaluationId, setEvaluationId] = useState(0);
+  const [selectedClassroomId, setSelectedClassroomId] = useState("");
+  const [selectedTrimester, setSelectedTrimester] = useState("");
 
-  const [view, setView] = useState(false);
+  const [reportCards, setReportCards] = useState([]);
+  const [hasGenerated, setHasGenerated] = useState(false);
 
-  // Élèves de la classe sélectionnée
-  const [students, setStudents] = useState([]);
+  const navigate = useNavigate()
 
+
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const TRIMESTERS = ["T1", "T2", "T3"];
+
+  // ============================================
+  // APPELS API
+  // ============================================
   const getClassrooms = async () => {
     try {
       const response = await classroomApi.getClassrooms();
-      if (response.data.success) {
-        setClassrooms(response.data.data);
-      } else {
-        setErrors((err) => [...err, response.data.data]);
-      }
+      setClassrooms(response.data);
     } catch (error) {
-      console.log(error.message);
+      console.error(error);
+      setErrors([error.response?.data?.error || "Erreur lors du chargement des classes"]);
     }
   };
 
-  const getEvaluations = async () => {
+  const runGeneration = async () => {
+    setLoading(true);
+    setErrors([]);
+
     try {
-      const response = await evaluationApi.getEvaluations();
-      setEvaluations(response.data);
+      const response = await reportCardApi.generateReportCards(selectedClassroomId, selectedTrimester);
+      const sorted = [...response.data].sort((a, b) => (a.ranking ?? 0) - (b.ranking ?? 0));
+
+      setReportCards(sorted);
+      setHasGenerated(true);
     } catch (error) {
-      console.log(error.message);
+      console.error(error);
+      setErrors([error.response?.data?.error || error.message || "Erreur lors de la génération des bulletins"]);
+      setHasGenerated(false);
+      setReportCards([]);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const getStudents = async (id) => {
-    try {
-      const response = await classroomApi.getStudents(id);
-      setStudents(response.data);
-    } catch (error) {
-      setErrors((err) => [...err, error.message]);
-      console.log(error.message);
+  const handleGenerateClick = () => {
+    if (!selectedClassroomId) {
+      setErrors(["Veuillez sélectionner une classe"]);
+      return;
     }
+    if (!selectedTrimester) {
+      setErrors(["Veuillez sélectionner un trimestre"]);
+      return;
+    }
+
+    // Si des bulletins sont déjà affichés pour cette sélection, on demande confirmation
+    if (hasGenerated) {
+      setShowConfirm(true);
+      return;
+    }
+
+    runGeneration();
   };
 
-  const getStudentNotes = async (evaluationId, studentId) => {
-    try {
-      const response = await noteApi.getNotes(evaluationId, studentId);
-      const data = response.data.data;
-      alert(data[0].studentName);
-    } catch (error) {
-      console.log(error.message);
-    }
+  const confirmRegeneration = () => {
+    setShowConfirm(false);
+    runGeneration();
   };
 
-  const [bulletin, setBulletin] = useState({});
-
-  const getBulletinData = async (studentId, evaluation_id) => {
-    try {
-      const response = await bulletinApi.getBulletinData(
-        studentId,
-        evaluation_id,
-      );
-      const data = response.data;
-      setBulletin(data);
-      return data;
-    } catch (error) {
-      console.log(error.message);
-    }
+  const cancelRegeneration = () => {
+    setShowConfirm(false);
   };
+
+  // ============================================
+  // GESTIONNAIRES D'ÉVÉNEMENTS
+  // ============================================
+  const handleClassroomChange = (classroomId) => {
+    setSelectedClassroomId(classroomId);
+    setHasGenerated(false);
+    setReportCards([]);
+    setErrors([]);
+  };
+
+  const handleTrimesterChange = (trimester) => {
+    setSelectedTrimester(trimester);
+    setHasGenerated(false);
+    setReportCards([]);
+    setErrors([]);
+  };
+
+ 
+
+  const classAverage = reportCards[0]?.overallaverage;
+  const firstAverage = reportCards[0]?.firstaverage;
+  const lastAverage = reportCards[0]?.lastaverage;
 
   useEffect(() => {
     getClassrooms();
-    getEvaluations();
   }, []);
 
   return (
-    <div className="subject-page">
+    <div className="report-card-page">
       <header>
         <div>
           <h1 className="page-title">Gestion des bulletins</h1>
+          <div className="page-sub">
+            {hasGenerated ? `${reportCards.length} bulletins générés` : ""}
+          </div>
         </div>
       </header>
-      <main
-        style={{
-          display: "flex",
-          gap: "10px",
-          flexDirection: "column",
-          marginBottom: "30px",
-        }}
-      >
-        <div className="card" style={{ flex: "1" }}>
-          <div className="card-header">
-            <p>Genération des bulletins</p>
 
-            <div className=" no-print">
-              <button
-                className="btn primary no-print"
-                onClick={() => window.print()}
-              >
-                Imprimer
-              </button>
-            </div>
+      <main>
+        <div className="card">
+          <div className="card-header">
+            <p><strong>Générer les bulletins</strong></p>
+
+            <button
+              type="button"
+              className="btn primary"
+              onClick={handleGenerateClick}
+              disabled={loading || !selectedClassroomId || !selectedTrimester}
+              style={{ alignSelf: "flex-end" }}
+            >
+              {loading ? (
+                "Génération..."
+              ) : (
+                <>
+                  <RefreshCw size={15} />
+                  Générer
+                </>
+              )}
+            </button>
           </div>
 
-          <div className="card-body" style={{ paddingBottom: 0 }}>
+          <div className="card-body">
             <div className="toolbar">
-              <select
-                className="toolbar-select"
-                value={classroom}
-                onChange={(e) => {
-                  getStudents(e.target.value);
-                  setClassroom(e.target.value);
+              <div className="form-group">
+                <label className="form-label">Classe *</label>
+                <select
+                  className="form-control"
+                  value={selectedClassroomId}
+                  onChange={(e) => handleClassroomChange(e.target.value)}
+                >
+                  <option value="">Sélectionner une classe</option>
+                  {classrooms.map((classroom) => (
+                    <option key={classroom.id} value={classroom.id}>
+                      {classroom.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Trimestre *</label>
+                <select
+                  className="form-control"
+                  value={selectedTrimester}
+                  onChange={(e) => handleTrimesterChange(e.target.value)}
+                >
+                  <option value="">Sélectionner un trimestre</option>
+                  {TRIMESTERS.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+           
+            {showConfirm && (
+              <div
+                style={{
+                  marginTop: "15px",
+                  padding: "12px 15px",
+                  background: "#fff3cd",
+                  color: "#856404",
+                  borderRadius: "4px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "10px",
                 }}
               >
-                <option value="0">Choisir une classe</option>
-                {classrooms.map((c) => (
-                  <option value={c.id} key={c.id}>
-                    {c.name.toUpperCase()}
-                  </option>
-                ))}
-              </select>
+                <span>Des bulletins existent déjà pour cette sélection. Les recalculer va écraser les valeurs actuelles.</span>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <button type="button" className="btn primary" onClick={confirmRegeneration}>
+                    Confirmer
+                  </button>
+                  <button type="button" className="btn secondary" onClick={cancelRegeneration}>
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            )}
 
-              <select
-                className="toolbar-select"
-                value={evaluationId}
-                onChange={(e) => setEvaluationId(e.target.value)}
+            {errors.length > 0 && (
+              <div
+                className="alert alert-danger"
+                style={{ marginTop: "15px", padding: "10px", background: "#f8d7da", color: "#721c24", borderRadius: "4px" }}
               >
-                <option value="0">Choisir une evaluation</option>
-                {evaluations.map((evaluation) => (
-                  <option value={evaluation.id} key={evaluation.id}>
-                    {evaluation.name.toUpperCase()}
-                  </option>
+                {errors.map((error, index) => (
+                  <div key={index}>• {typeof error === "string" ? error : error.message || JSON.stringify(error)}</div>
                 ))}
-              </select>
-            </div>
+              </div>
+            )}
           </div>
+        </div>
 
-          {students.length === 0 ? (
-            <EmptyState
-              icon={Text}
-              title="Veuillez choisir une classe et une evaluation"
-            />
-          ) : (
-            <div className="table-wrap">
-              <table className="table">
+        {hasGenerated && (
+          <div className="card" style={{ marginTop: "20px" }}>
+            <div className="card-header">
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", fontSize: "14px" }}>
+                <span><strong>Moyenne de classe :</strong> {classAverage?.toFixed(2) ?? "-"}</span>
+                <span><strong>Moyenne du 1er :</strong> {firstAverage?.toFixed(2) ?? "-"}</span>
+                <span><strong>Moyenne du dernier :</strong> {lastAverage?.toFixed(2) ?? "-"}</span>
+              </div>
+            </div>
+
+            <div className="card-body" style={{ padding: "15px" }}>
+              <table className="data-table" style={{ width: "100%" }}>
                 <thead>
                   <tr>
-                    <th>Nom</th>
-                    <th>Voir</th>
+                    <td style={{fontWeight:"bold"}}>Rang</td>
+                    <td style={{fontWeight:"bold"}}>Élève</td>
+                    <td style={{fontWeight:"bold"}}>Moyenne</td>
+                    <td style={{fontWeight:"bold"}}>Appréciation</td>
+                    <td style={{fontWeight:"bold"}}>Action</td>
                   </tr>
                 </thead>
-
                 <tbody>
-                  {students.map((student) => (
-                    <tr key={student.id}>
-                      <td style={{ fontWeight: "bold" }}>
-                        {student.lastname.toUpperCase() +
-                          " " +
-                          student.firstname.toUpperCase()}
-                      </td>
-                      <td style={{ fontWeight: "bold" }}>
-                        <EyeIcon
-                          size={16}
-                          style={{ cursor: "pointer" }}
-                          onClick={async () => {
-                            const data = await getBulletinData(
-                              student.id,
-                              evaluationId,
-                            );
-                            console.log(data); 
-                            setView(true);
-                          }}
-                        />
+                  {reportCards.map((reportCard) => (
+                    <tr key={reportCard.id} style={{cursor:"pointer"}}>
+                      <td>{reportCard.ranking}</td>
+                      <td>{reportCard.student}</td>
+                      <td>{reportCard.average?.toFixed(2)}</td>
+                      <td>{reportCard.appreciation}</td>
+                      <td 
+                      
+                      >
+                        
+                         <button  
+                         onClick={()=> {navigate(`/print/${reportCard.id}`)}}
+                         style={{
+                          display:"flex",
+                          alignItems:"center",
+                          gap:"5px",
+                          cursor:"pointer",
+                          color:"var(--green-600)",
+                          fontWeight:"bold",
+                          background:"transparent"
+                        }} className="btn">
+
+
+                          
+                          <span>Consulter</span>
+                         </button>
+
+                         
+                       
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )}
-        </div>
-      </main>
-
-      {view && (
-        <div className="print-area" style={{boxShadow:"0px 0px 5px rgba(0, 0, 0, 0.15)", width:"210mm"}}>
-          <div >
-            <BulletinComponent
-              bulletinDTO={bulletin}
-            />
           </div>
-        </div>
-      )}
+        )}
+      </main>
     </div>
   );
 }

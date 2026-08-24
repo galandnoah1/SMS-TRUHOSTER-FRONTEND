@@ -1,335 +1,325 @@
 import "./BulletinComponent.css";
+import React, { useMemo, forwardRef} from "react";
+import logo from "../assets/logo.png";
 
-import React from "react";
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+
+// Libellés des évaluations et du titre, selon le trimestre.
+const TRIMESTER_CONFIG = {
+  1: { title: "TRIMESTRE N° I", cc1Label: "CC1", cc2Label: "CC2" },
+  2: { title: "TRIMESTRE N° II", cc1Label: "CC3", cc2Label: "CC4" },
+  3: { title: "TRIMESTRE N° III", cc1Label: "CC5", cc2Label: "CC6" },
+};
+
+// Rang maximum donnant droit au tableau d'honneur (1 = meilleur élève).
+const HONOR_ROLL_MAX_AVERAGE = 12;
+
+const CONDUITE_LABELS = [
+  "Retard. Just (h)",
+  "Retard. Non Just (h)",
+  "Abs. Just (h)",
+  "Abs. Non Just(h)",
+  "Avertissement conduite",
+  "Blâme conduite",
+  "Exclusion (Jrs)",
+];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+// Extrait le numéro du trimestre, que "trimester" soit "1", "T1" ou 1.
+function normalizeTrimester(trimester) {
+  const match = String(trimester).match(/\d/);
+  const num = match ? Number(match[0]) : 1;
+  return TRIMESTER_CONFIG[num] ? num : 1;
+}
+
+// Appréciation d'une note sur 20, calculée côté front.
+function getAppreciation(note) {
+  if (note == null) return "";
+  if (note < 10) return "Non acquis";
+  if (note <= 13) return "En cours d'acquisition";
+  if (note <= 17) return "Acquis";
+  return "Excellent";
+}
 
 
+// ---------------------------------------------------------------------------
+// Sous-composants
+// ---------------------------------------------------------------------------
 
-function  BulletinFooter({
-  totalCoef,
-  totalNote,
-  overloadAverage,
- firstAverage,
- lastAverage,
- average,
-  rank,
-  poweredBy = "Powered by Truhoster SARL",
-}) {
-  const conduiteLabels = [
-    "Retard. Just (h)",
-    "Retard. Non Just (h)",
-    "Abs. Just (h)",
-    "Abs. Non Just(h)",
-    "Avertissement conduite",
-    "Blâme conduite",
-    "Exclusion (Jrs)",
-  ];
+function BulletinHeader({ reportCard }) {
+  return (
+    <div className="header">
+      <div className="top">
+        <div className="first">
+          <p><strong>REPUBLIQUE DU CAMEROUN</strong></p>
+          <p>Paix - Travail - Patrie</p>
+          <p><strong>MINISTERE DES ENSEIGNEMENTS SECONDAIRES</strong></p>
+          <p><strong>MD BILINGUAL COLLEGE</strong></p>
+          <p>B.P. : 4808 Yaoundé 5 Tél : 677 25 15 68/691 72 24 98</p>
+          <p>E-mail md_bilingualcollege@yahoo.com</p>
+          <p>Quartier Eleveur Carrefour Balla</p>
+        </div>
 
-  const gridStyle = {
-    width: "210mm",
-    boxSizing: "border-box",
-    margin: "0 auto",
-    display: "grid",
-    gridTemplateColumns: "1.6fr 0.5fr 0.5fr 0.5fr 0.7fr 1.3fr 0.9fr 1.3fr 1fr",
-    gridAutoRows: "minmax(28px, auto)",
-    fontFamily: "Arial, sans-serif",
-    fontSize: "10px",
-    borderTop: "1px solid #000",
-    borderLeft: "1px solid #000",
-    background: "#fff",
-  };
+        <div className="second">
+          <img src={logo} alt="MD Bilingual College Logo" className="logo" />
+        </div>
 
-  const cellBase = {
-    borderRight: "1px solid #000",
-    borderBottom: "1px solid #000",
-    padding: "4px 6px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    textAlign: "center",
-  };
+        <div className="third">
+          <p><strong>REPUBLIC OF CAMEROON</strong></p>
+          <p>Peace - Work - Fatherland</p>
+          <p><strong>MINISTRY OF SECONDARY EDUCATION</strong></p>
+          <p><strong>MD BILINGUAL COLLEGE</strong></p>
+          <p>P.O. Box : 4808 Yaoundé 5 Phone : 677 25 15 68/691 72 24 98</p>
+          <p>E-mail md_bilingualcollege@yahoo.com</p>
+          <p>Quartier Eleveur Carrefour Balla</p>
+        </div>
+      </div>
 
-  const cell = (col, row, extra = {}) => ({
-    style: { ...cellBase, gridColumn: col, gridRow: row, ...extra },
-  });
+      <div className="title-block">
+        <h2>BULLETIN DE NOTES</h2>
+        <h3>{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].title}</h3>
+      </div>
+
+      <div className="student-info">
+        <div className="info-left">
+          <p>Nom et Prénom : &nbsp;&nbsp; <strong>{reportCard.student}</strong></p>
+          <p>Classe :&nbsp;&nbsp; <strong>{reportCard.classroom}</strong></p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DisciplineTable({ noteLines, cc1Label, cc2Label, totalCoef, totalNote, average }) {
+  return (
+    <div className="discipline">
+      <table className="notes-table">
+        <thead>
+          <tr>
+            <th className="col-disc">DISCIPLINES</th>
+            <th>{cc1Label}<br /><span>50%</span></th>
+            <th>{cc2Label}<br /><span>50%</span></th>
+            <th>MOY.<br /><span>/20</span></th>
+            <th>COEF.</th>
+            <th>NOTE X COEF.</th>
+            <th>APPRECIATION DES<br />COMPETENCES</th>
+            <th>ENSEIGNANT</th>
+          </tr>
+        </thead>
+        <tbody>
+          {noteLines.map((line) => (
+            <tr key={line.id}>
+              <td className="col-disc">{line.subject}</td>
+              <td>{line.note1}</td>
+              <td>{line.note2}</td>
+              <td>{line.average}</td>
+              <td>{line.coefficient}</td>
+              <td>{line.notecoefficie}</td>
+              <td>{getAppreciation(line.average)}</td>
+              <td>{line.teacher}</td>
+            </tr>
+          ))}
+
+          <tr className="total-row">
+            <td colSpan={4} className="total-label">TOTAL</td>
+            <td>{totalCoef}</td>
+            <td>{totalNote}</td>
+            <td colSpan={2} className="moy-cell">MOY&nbsp;&nbsp;&nbsp;{fixIt2(average)}&nbsp;&nbsp;/20</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Petit helper pour éviter de répéter les classes des cellules de la grille.
+function Cell({ col, row, children, className = "" }) {
+  return (
+    <div
+      className={`cell ${className}`}
+      style={{ gridColumn: col, gridRow: row }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function fixIt2(number)
+{
+  return Number(number).toFixed(2)
+}
+
+function BulletinFooter({ reportCard, poweredBy = "Powered by Truhoster SARL" }) {
+  const {
+    average1,
+    average2,
+    average,
+    firstaverage,
+    lastaverage,
+    overallaverage,
+    ranking,
+    appreciation,
+  } = reportCard;
+
+  const isHonorRoll = average != null && average >= HONOR_ROLL_MAX_AVERAGE;
 
   return (
-    <div style={gridStyle}>
+    <div className="bulletin-footer">
       {/* Ligne 1 : DISCIPLINE / TOTAL */}
-      <div {...cell("1 / 6", "1", { justifyContent: "flex-start", fontWeight: "bold", fontSize: "14px" })}>
-        DISCIPLINE
-      </div>
-      <div {...cell("6", "1", { fontWeight: "bold" })}>TOTAL</div>
-      <div {...cell("7", "1", { fontWeight: "bold" })}>{totalCoef}</div>
-      <div {...cell("8 / 10", "1", { fontWeight: "bold" })}>{totalNote}</div>
+      <Cell col="1 / 6" row="1" className="cell--section-title cell--title">DISCIPLINE</Cell>
 
       {/* Ligne 2 : en-têtes */}
-      <div {...cell("1", "2", { justifyContent: "flex-start", whiteSpace: "nowrap" })}>
-        Conduite Travail
-      </div>
-      <div {...cell("2", "2", { minHeight: 28 })} />
-      <div {...cell("3", "2", { minHeight: 28 })} />
-      <div {...cell("4", "2", { minHeight: 28 })} />
-      <div {...cell("5", "2", { fontStyle: "italic" })}>Annuel</div>
-      <div {...cell("6 / 8", "2", { fontWeight: "bold" })}>PERFORMANCE DE LA CLASSE</div>
-      <div {...cell("8 / 10", "2", { fontWeight: "bold" })}>TRAVAIL DE L'ELEVE</div>
+      <Cell col="1" row="2" className="cell--left cell--nowrap">Conduite Travail</Cell>
+      <Cell col="2" row="2" className="cell--conduite-input" />
+      <Cell col="3" row="2" className="cell--conduite-input" />
+      <Cell col="4" row="2" className="cell--conduite-input" />
+      <Cell col="5" row="2" className="cell--italic">Annuel</Cell>
+      <Cell col="6 / 10" row="1" className="cell--section-title">PERFORMANCE</Cell>
+      <Cell col="6 / 8" row="2" className="cell--section-title">DE LA CLASSE</Cell>
+      <Cell col="8 / 10" row="2" className="cell--section-title">DE L'ELEVE</Cell>
 
-      {/* Lignes 3 à 9 : conduite */}
-      {conduiteLabels.map((label, i) => {
+      {/* Lignes 3 à 9 : conduite (saisie manuelle) */}
+      {CONDUITE_LABELS.map((label, i) => {
         const row = i + 3;
         return (
           <React.Fragment key={label}>
-            <div {...cell("1", row, { justifyContent: "flex-start", whiteSpace: "nowrap" })}>
-              {label}
-            </div>
-            <div {...cell("2", row, { minHeight: 28 })} />
-            <div {...cell("3", row, { minHeight: 28 })} />
-            <div {...cell("4", row, { minHeight: 28 })} />
-            <div {...cell("5", row, { minHeight: 28 })} />
+            <Cell col="1" row={row} className="cell--left cell--nowrap">{label}</Cell>
+            <Cell col="2" row={row} className="cell--conduite-input" />
+            <Cell col="3" row={row} className="cell--conduite-input" />
+            <Cell col="4" row={row} className="cell--conduite-input" />
+            <Cell col="5" row={row} className="cell--conduite-input" />
           </React.Fragment>
         );
       })}
 
-      {/* Performance de la classe : rows 3-5, puis case vide fusionnée rows 6-9 */}
-      <div {...cell("6", "3", { justifyContent: "flex-start" })}>Moy Géné. Classe</div>
-      <div {...cell("7", "3", { fontWeight: "bold" })}>{overloadAverage} /20</div>
+      {/* Performance de la classe */}
+      <Cell col="6" row="3" className="cell--left">Moy Géné. Classe</Cell>
+      <Cell col="7" row="3" className="cell--bold">{overallaverage?.toFixed(2)} /20</Cell>
 
-      <div {...cell("6", "4", { justifyContent: "flex-start" })}>Moy.  Du Premier.</div>
-      <div {...cell("7", "4", { fontWeight: "bold" })}>{firstAverage} /20</div>
+      <Cell col="6" row="4" className="cell--left">Moy. du Premier</Cell>
+      <Cell col="7" row="4" className="cell--bold">{firstaverage?.toFixed(2)} /20</Cell>
 
-      <div {...cell("6", "5", { justifyContent: "flex-start" })}>Moy. du Dernier</div>
-      <div {...cell("7", "5", { fontWeight: "bold" })}>{lastAverage} /20</div>
+      <Cell col="6" row="5" className="cell--left">Moy. du Dernier</Cell>
+      <Cell col="7" row="5" className="cell--bold">{lastaverage?.toFixed(2)} /20</Cell>
 
-      <div {...cell("6 / 8", "6 / 10", { border: "none" })} />
+      <Cell col="6 / 8" row="6 / 10" className="cell--no-border" />
 
       {/* Travail de l'élève */}
-      <div {...cell("8", "3 / 6")}>Moyenne CC1</div>
-      <div {...cell("9", "3 / 6", { fontWeight: "bold" })}>{average}</div>
+      <Cell col="8" row="3 / 4">Moyenne&nbsp;&nbsp;{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc1Label}</Cell>
+      <Cell col="9" row="3 / 4" className="cell--bold">{fixIt2(average1)}</Cell>
 
-      <div {...cell("8", "6", {borderLeft: "1px solid #000"})}>Moyenne CC2</div>
-      <div {...cell("9", "6", { fontWeight: "bold",  })}>{average}</div>
+      <Cell col="8" row="4">Moyenne&nbsp;&nbsp;{TRIMESTER_CONFIG[normalizeTrimester(reportCard.trimester)].cc2Label}</Cell>
+      <Cell col="9" row="4" className="cell--bold">{fixIt2(average2)}</Cell>
 
-      <div {...cell("8", "7", {borderLeft: "1px solid #000"})}>Moyenne 1er Trimestre</div>
-      <div {...cell("9", "7", { fontWeight: "bold" })}>{average}</div>
+      <Cell col="8" row="5">Moyenne du Trimestre</Cell>
+      <Cell col="9" row="5" className="cell--bold">{fixIt2(average)}</Cell>
 
-      <div {...cell("8", "8", {borderLeft: "1px solid #000"})}>Rang trimestriel</div>
-      <div {...cell("9", "8", { fontWeight: "bold", fontSize: "10px" })}>{rank}</div>
+      <Cell col="8" row="6">Rang trimestriel</Cell>
+      <Cell col="9" row="6" className="cell--bold">{ranking}</Cell>
 
-      <div {...cell("8", "9", {borderLeft: "1px solid #000", borderBottom:"none"})}>Tableau d'honneur</div>
-      <div {...cell("9", "9", { fontWeight: "bold", borderBottom:"none" })}>{rank >= 12 ? "OUI": "NON"}</div>
+      <Cell col="8" row="7" className="cell--no-border-bottom">Tableau d'honneur</Cell>
+      <Cell col="9" row="7" className="cell--bold cell--no-border-bottom">{isHonorRoll ? "OUI" : "NON"}</Cell>
 
       {/* Visa parent / Appréciation */}
-      <div {...cell("1 / 6", "10", { fontWeight: "bold" })}>VISA ET NOM(S) DU PARENT</div>
-      <div {...cell("6 / 10", "10", { fontWeight: "bold", borderTop: "1px solid #000" })}>APPRECIATION DU TRAVAIL ET OBSERVATIONS</div>
+      <Cell col="1 / 6" row="10" className="cell--bold">VISA ET NOM(S) DU PARENT</Cell>
+      <Cell col="6 / 10" row="10" className="cell--bold">APPRECIATION DU TRAVAIL ET OBSERVATIONS</Cell>
 
-      <div {...cell("1 / 6", "11", { minHeight: 45 })} />
-      <div {...cell("6 / 10", "11", { fontWeight: "bold", fontSize: "13px" })}>{"EN DEBUT D'ACQUISITION"}</div>
+      <Cell col="1 / 6" row="11" className="cell--visa" />
+      <Cell col="6 / 10" row="11" className="cell--appreciation">{appreciation}</Cell>
 
       {/* N.B. / Fait le / Le Principal */}
-      <div
-        {...cell("1 / 6", "12 / 14", {
-          fontSize: "10px",
-          textAlign: "left",
-          justifyContent: "flex-start",
-          alignItems: "flex-start",
-        })}
-      >
+      <Cell col="1 / 6" row="12 / 14" className="cell--nb">
         N.B.: Il n'est délivré qu'un seul exemplaire de ce bulletin. Cependant, l'élève
         pourra se faire établir une copie certifiée conforme.
-      </div>
-      <div {...cell("6", "12", { fontWeight: "bold", borderRight:"none" })}>Fait le</div>
-      <div {...cell("7 / 10", "12")}>{new Date().toLocaleDateString()}</div>
-      <div {...cell("6 / 10", "13", { fontWeight: "bold", borderBottom:"none"  })}>Le Principal</div>
+      </Cell>
+      <Cell col="6 / 10" row="12" className="cell--bold cell--no-border">Fait le {new Date().toLocaleDateString()}</Cell>
+      <Cell col="6 / 10" row="13" className="cell--bold cell--no-border-bottom">Le Principal</Cell>
 
       {/* Footer */}
-      <div {...cell("1 / 6", "14", { fontSize: "9px", color: "#555", justifyContent: "flex-start" })}>
-        {poweredBy}
-      </div>
-      <div {...cell("6 / 10", "14")} />
+      <Cell col="1 / 6" row="14" className="cell--footer-note">{poweredBy}</Cell>
+      <Cell col="6 / 10" row="14" />
     </div>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Composant principal
+// ---------------------------------------------------------------------------
 
-function DisciplineTable( {evaluation, totalCoef, totalNote, average, noteLines }) {
-  return (
-    <div className="body">
-      <div className="discipline">
-        <table className="notes-table">
-          <thead>
-            <tr>
-              <th className="col-disc">DISCIPLINES</th>
-              <th>
-                {evaluation}
-                <br />
-                <span>50%</span>
-              </th>
-              <th>
-                {evaluation}
-                <br />
-                <span>50%</span>
-              </th>
-              <th>
-                MOY.
-                <br />
-                <span>/20</span>
-              </th>
-              <th>COEF.</th>
-              <th>NOTE X COEF.</th>
-              <th>
-                APPRECIATION DES
-                <br />
-                COMPETENCES
-              </th>
-              <th>ENSEIGNANT</th>
-            </tr>
-          </thead>
-          <tbody>
-         
-
-                {noteLines.map((line, index) => (
-                  <tr key={index}>
-                    <td className="col-disc">{line.subject}</td>
-                    <td>{line.note1}</td>
-                    <td>{line.note2}</td>
-                    <td>{line.moyenne}</td>
-                    <td>{line.coefficient}</td>
-                    <td>{line.notecoefficie}</td>
-                    <td style={{ whiteSpace: "pre-line" }}>
-                      {line.appreciation}
-                    </td>
-                    <td>{line.teacher}</td>
-                  </tr>
-                ))}
-
-                <tr className="total-row">
-                  <td colSpan={4} className="total-label">
-                    TOTAL
-                  </td>
-                  <td>{totalCoef}</td>
-                  <td>{totalNote}</td>
-                  <td colSpan={2} className="moy-cell">
-                    MOY&nbsp;&nbsp;&nbsp;{average}&nbsp;&nbsp;/20
-                  </td>
-                </tr>
-              
-           
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
+// export default function BulletinComponent({ reportCard }) {
+//   const trimesterNum = normalizeTrimester(reportCard.trimester);
+//   const { cc1Label, cc2Label } = TRIMESTER_CONFIG[trimesterNum];
+//   const bulletinRef = useRef(null);
 
 
-export default function BulletinComponent({bulletinDTO}) {
+//   const { totalCoef, totalNote } = useMemo(() => {
+//     return reportCard.noteLines.reduce(
+//       (acc, line) => ({
+//         totalCoef: acc.totalCoef + (line.coefficient || 0),
+//         totalNote: acc.totalNote + (line.notecoefficie || 0),
+//       }),
+//       { totalCoef: 0, totalNote: 0 }
+//     );
+//   }, [reportCard.noteLines]);
+
+
+//   return (
+//     <div className="bulletin-wrapper">
+   
+
+//       <div className="bulletin" ref={bulletinRef}>
+//         <BulletinHeader reportCard={reportCard} />
+
+//         <div className="body">
+//           <DisciplineTable
+//             noteLines={reportCard.noteLines}
+//             cc1Label={cc1Label}
+//             cc2Label={cc2Label}
+//             totalCoef={totalCoef}
+//             totalNote={totalNote}
+//             average={reportCard.average}
+//           />
+//           <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+const BulletinComponent = forwardRef(function BulletinComponent({ reportCard }, ref) {
+  const trimesterNum = normalizeTrimester(reportCard.trimester);
+  const { cc1Label, cc2Label } = TRIMESTER_CONFIG[trimesterNum];
+
+  const { totalCoef, totalNote } = useMemo(() => {
+    return reportCard.noteLines.reduce(
+      (acc, line) => ({
+        totalCoef: acc.totalCoef + (line.coefficient || 0),
+        totalNote: acc.totalNote + (line.notecoefficie || 0),
+      }),
+      { totalCoef: 0, totalNote: 0 }
+    );
+  }, [reportCard.noteLines]);
 
   return (
-    <div className="bulletin">
-      <div className="header">
-        <div className="top">
-          <div className="first">
-            <p>
-              <strong>REPUBLIQUE DU CAMEROUN</strong>
-            </p>
-            <p>Paix - Travail - Patrie</p>
-            <p>
-              <strong>MINISTERE DES ENSEIGNEMENTS SECONDAIRES</strong>
-            </p>
-            <p>
-              <strong>MD BILINGUAL COLLEGE</strong>
-            </p>
-            <p>B.P. : 4808 Yaoundé 5 Tél : 677 25 15 68/691 72 24 98</p>
-            <p>E-mail md_bilingualcollege@yahoo.com</p>
-            <p>Quartier Eleveur Carrefour Balla</p>
-          </div>
-
-          <div className="second">
-            <img
-              src="/logo.png"
-              alt="MD Bilingual College Logo"
-              className="logo"
-            />
-          </div>
-
-          <div className="third">
-            <p>
-              <strong>REPUBLIC OF CAMEROON</strong>
-            </p>
-            <p>Peace - Work - Fatherland</p>
-            <p>
-              <strong>MINISTRY OF SECONDARY EDUCATION</strong>
-            </p>
-            <p>
-              <strong>MD BILINGUAL COLLEGE</strong>
-            </p>
-            <p>P.O. Box : 4808 Yaoundé 5 Phone : 677 25 15 68/691 72 24 98</p>
-            <p>E-mail md_bilingualcollege@yahoo.com</p>
-            <p>Quartier Eleveur Carrefour Balla</p>
-          </div>
-        </div>
-
-        <div className="title-block">
-          <h2>BULLETIN DE NOTES</h2>
-          <h3>TRIMESTRE N° I</h3>
-          <p style={{ fontSize: "9px" }}>
-            ANNEE SCOLAIRE : <strong>{bulletinDTO.academicYear}</strong>
-          </p>
-        </div>
-
-        <div className="student-info">
-          <div className="info-left">
-            <p>
-              <strong>Noms et Prénoms :</strong>{bulletinDTO.lastname}   {bulletinDTO.firstname}
-            </p>
-            <p>
-              <strong>Date et lieu de naissance :</strong>
-            </p>
-            <p>
-              <strong>Effectif :</strong> {bulletinDTO.headcount}
-            </p>
-            <p>
-              <strong>Classe :</strong> {bulletinDTO.classroom}&nbsp;&nbsp;{" "}
-            </p>
-          </div>
-
-          <div className="info-right">
-            <p>
-              <strong>Adresse :</strong>
-            </p>
-            <p>
-              <strong>Matricule :</strong> {bulletinDTO.matricule}
-            </p>
-            <p>
-              <strong>Redoublant :</strong> &nbsp;&nbsp;&nbsp; Non
-            </p>
-          </div>
-
-          <div className="photo-box">Photo 4x4</div>
-        </div>
-      </div>
-
+    <div className="bulletin" ref={ref}>
+      <BulletinHeader reportCard={reportCard} />
       <div className="body">
-        <div className="discipline"></div>
-        <DisciplineTable 
-          evaluation ={bulletinDTO.evaluation}
-          totalCoef = {bulletinDTO.totalCoef} 
-          totalNote = {bulletinDTO.totalNote} 
-          average = {bulletinDTO.average}
-          noteLines = {bulletinDTO.noteLines}
+        <DisciplineTable
+          noteLines={reportCard.noteLines}
+          cc1Label={cc1Label}
+          cc2Label={cc2Label}
+          totalCoef={totalCoef}
+          totalNote={totalNote}
+          average={reportCard.average}
         />
-        <BulletinFooter
-          average={bulletinDTO.average}
-          firstAverage={bulletinDTO.firstAverage}
-          lastAverage={bulletinDTO.lastAverage}
-          overloadAverage={bulletinDTO.overloadAverage.toFixed(2)}
-          rank={bulletinDTO.rank}
-          totalCoef={bulletinDTO.totalCoef}
-          totalNote={bulletinDTO.totalNote}
-          poweredBy="Truhoster"
-          key={bulletinDTO.rank}
-        />
+        <BulletinFooter reportCard={reportCard} poweredBy="Truhoster" />
       </div>
     </div>
   );
-}
+});
 
+export default BulletinComponent;
